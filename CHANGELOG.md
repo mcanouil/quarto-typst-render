@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.22.8 (2026-11-28)
+
 - build: Update the vendored Lua modules to 2.14.0 and the schema module to 2.4.0.
 
 ## 0.22.7 (2026-10-26)
