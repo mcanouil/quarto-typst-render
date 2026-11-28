@@ -10,7 +10,7 @@ Use `output: asis` for native passthrough when the output format is Typst.
 ## Installation
 
 ```bash
-quarto add mcanouil/quarto-typst-render@0.22.7
+quarto add mcanouil/quarto-typst-render@0.22.8
 ```
 
 This will install the extension under the `_extensions` subdirectory.
