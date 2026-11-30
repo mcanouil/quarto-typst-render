@@ -27,10 +27,10 @@ website:
   repo-url: https://github.com/mcanouil/quarto-typst-render
   open-graph:
     image: assets/social/og-image.png
-    image-alt: "The quarto-typst-render social card: the extension name and the \"filter\" badge over the line \"Compile Typst code blocks to images across all output formats\", beside a dark code window showing document.qmd."
+    image-alt: "Social card for quarto-typst-render: the name over the line 'Compile Typst code blocks to PNG, SVG or PDF images in any output format.', with the type filter under a thin line."
   twitter-card:
     image: assets/social/og-image.png
-    image-alt: "The quarto-typst-render social card: the extension name and the \"filter\" badge over the line \"Compile Typst code blocks to images across all output formats\", beside a dark code window showing document.qmd."
+    image-alt: "Social card for quarto-typst-render: the name over the line 'Compile Typst code blocks to PNG, SVG or PDF images in any output format.', with the type filter under a thin line."
   # The pages live under docs/, so the "Edit this page" action needs the
   # subdirectory; without it the link points at a path that does not exist.
   repo-subdir: docs
