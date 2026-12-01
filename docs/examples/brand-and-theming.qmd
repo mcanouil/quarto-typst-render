@@ -15,7 +15,7 @@ The [Reference](../reference.qmd#brand-data) describes all three.
 
 ## Brand colours
 
-This page uses the pastel brand shared by these documentation sites.
+This page uses the brand of this site, which sets the Atelier terminal preset in `_brand.yml`.
 `background: auto` compiles the block once per colour scheme.
 The dictionary matches the side being compiled, so the swatches below change with the theme of the page:
 
