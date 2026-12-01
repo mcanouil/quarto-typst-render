@@ -164,7 +164,7 @@ Written as `//| key: value` at the top of a block.
 | `echo` | `false` | Show the source alongside the output. `fenced` includes the block markers. |
 | `code-fold` | `false` | Collapse the echoed source into a `<details>`. `show` renders it open. HTML only. |
 | `code-summary` | `Code` | The summary text for that `<details>`. |
-| `code-line-numbers` | `false` | Highlight lines of the echoed source. A string such as `1|3-4` steps through them in RevealJS. |
+| `code-line-numbers` | `false` | Highlight lines of the echoed source. A quoted string such as `"1|3-4"` steps through them in RevealJS. Any other string is reported. |
 | `eval` | `true` | Whether to compile at all. |
 | `include` | `true` | Whether to embed the result. `false` still compiles and writes files. |
 | `output` | `true` | Whether to show the result. `asis` passes the code through natively in Typst output. |
