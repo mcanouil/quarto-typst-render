@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.22.9 (2026-12-01)
+
 - fix: Report a `code-line-numbers` value that is not `true`, `false` or a highlight specification such as `"1|3-4"`.
 - build: Update the vendored Lua modules to 2.15.0 and the schema module to 2.5.0.
 

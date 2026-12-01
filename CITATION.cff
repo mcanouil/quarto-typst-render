@@ -9,5 +9,5 @@ authors:
 repository-code: "https://github.com/mcanouil/quarto-typst-render"
 url: "http://m.canouil.dev/quarto-typst-render/"
 license: "MIT"
-date-released: "2026-11-28"
-version: 0.22.8
+date-released: "2026-12-01"
+version: 0.22.9
