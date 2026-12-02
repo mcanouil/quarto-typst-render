@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: Add the `enabled` switch. (#134)
+
 ## 0.22.9 (2026-12-01)
 
 - fix: Report a `code-line-numbers` value that is not `true`, `false` or a highlight specification such as `"1|3-4"`.

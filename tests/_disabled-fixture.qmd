@@ -1,0 +1,19 @@
+---
+title: "Disabled fixture"
+engine: markdown
+format: html
+filters:
+  - typst-render
+extensions:
+  typst-render:
+    enabled: false
+    math: typst
+---
+
+Inline: `{typst} [Inline marker]`.
+
+```{typst}
+#rect[Block marker]
+```
+
+Equation: $x^2 + y^2$.
