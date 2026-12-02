@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- feat: Add the `enabled` switch.
+- feat: Add the `enabled` switch. (#134)
 
 ## 0.22.9 (2026-12-01)
 
