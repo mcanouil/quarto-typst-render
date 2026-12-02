@@ -1,0 +1,8 @@
+/.quarto/
+**/*.quarto_ipynb
+/_extensions/
+/assets/
+/_enabled-fixture.html
+/_disabled-fixture.html
+/_enabled-fixture_files/
+/_disabled-fixture_files/

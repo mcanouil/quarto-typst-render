@@ -17,6 +17,18 @@ This will install the extension under the `_extensions` subdirectory.
 
 If you are using version control, you will want to check in this directory.
 
+## Turning the extension off
+
+Set `enabled: false` under `extensions.typst-render` in the front matter of a page.
+The extension then leaves that page unchanged.
+Typst code blocks and inline code stay as written, and `math: typst` has no effect.
+
+```yaml
+extensions:
+  typst-render:
+    enabled: false
+```
+
 ## Documentation
 
 The full documentation lives at <https://m.canouil.dev/quarto-typst-render/>: every global and per-block option, inline expressions, cross-referencing, multi-page output, and figures compiled by the extension itself.
