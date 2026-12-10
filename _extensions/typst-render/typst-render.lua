@@ -2677,12 +2677,73 @@ local function cleanup_cache(doc) -- luacheck: ignore 212
   return nil
 end
 
+--- Whether the format conditions of a Div hold, as Quarto's `propertiesMatch`
+--- checks them in `customnodes/content-hidden.lua`: present conditions are ANDed.
+--- @param attributes table Div attributes
+--- @return boolean|nil holds Nil when the Div has no format condition
+local function format_conditions_hold(attributes)
+  local when_format = attributes['when-format']
+  local unless_format = attributes['unless-format']
+  if when_format == nil and unless_format == nil then
+    return nil
+  end
+  local holds = true
+  if when_format ~= nil then
+    holds = holds and quarto.format.is_format(when_format)
+  end
+  if unless_format ~= nil then
+    holds = holds and not quarto.format.is_format(unless_format)
+  end
+  return holds
+end
+
+--- Whether Quarto will remove a Div for the current format, judged from its
+--- format conditions alone. A `.content-hidden` Div with a meta or profile
+--- condition is kept, as only Quarto can resolve those.
+--- @param div pandoc.Div
+--- @return boolean
+local function is_hidden_by_format(div)
+  local holds = format_conditions_hold(div.attributes)
+  if holds == nil then
+    return false
+  end
+  if div.classes:includes('content-visible') then
+    return not holds
+  end
+  if div.classes:includes('content-hidden') then
+    for _, key in ipairs({ 'when-meta', 'unless-meta', 'when-profile', 'unless-profile' }) do
+      if div.attributes[key] ~= nil then
+        return false
+      end
+    end
+    return holds
+  end
+  return false
+end
+
+--- At `pre-ast`, Quarto has not yet removed conditional content, so skip the
+--- blocks it will remove for this format instead of compiling them.
+--- @param div pandoc.Div
+--- @return pandoc.Div|nil div
+--- @return boolean|nil descend False to skip the Div's content
+local function skip_format_hidden_div(div)
+  if not quarto_reader_ready and is_hidden_by_format(div) then
+    return div, false
+  end
+  return nil
+end
+
 -- ============================================================================
 -- FILTER EXPORT
 -- ============================================================================
 
 return check.guard(checker, {
   { Meta = get_configuration },
-  { CodeBlock = process_codeblock, Code = process_inline_code },
+  {
+    traverse = 'topdown',
+    Div = skip_format_hidden_div,
+    CodeBlock = process_codeblock,
+    Code = process_inline_code,
+  },
   { Pandoc = cleanup_cache },
 })
