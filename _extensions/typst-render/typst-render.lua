@@ -1563,7 +1563,10 @@ local function create_image_element(img_path, opts)
   local alt_text = cell.resolve_alt(opts, fallback)
 
   local classes = {}
-  if quarto.format.is_html_output() then
+  -- At `pre-ast`, Quarto copies the classes of a lone image onto its figure
+  -- div (`parsefiguredivs.lua`), and its `responsive.lua` pass adds
+  -- `img-fluid` to the image later.
+  if quarto_reader_ready and quarto.format.is_html_output() then
     classes[#classes + 1] = 'img-fluid'
   end
   if type(opts.classes) == 'string' and opts.classes ~= '' then
@@ -1579,35 +1582,21 @@ local function create_image_element(img_path, opts)
     end
   end
 
-  -- Carry the alt text as `fig-alt` so Quarto's figure pipeline copies it onto
-  -- the rendered `<img alt>` (and LaTeX/Typst equivalents). When the image is
-  -- wrapped in a FloatRefTarget, its caption inlines are consumed as the
-  -- caption, so the attribute is the only path that reaches the image alt.
+  -- Quarto turns an image description into a caption (at `pre-ast` for a lone
+  -- image, at every stage in a layout cell), so the description stays empty.
+  -- Pandoc writers read the alt from `alt`; Quarto's figure pipeline reads
+  -- `fig-alt` when the image is wrapped in a FloatRefTarget.
   if alt_text ~= '' then
     kvpairs[#kvpairs + 1] = { 'fig-alt', alt_text }
-  end
-
-  -- HTML and Typst take the alt from `fig-alt`, so the description stays empty
-  -- there: at `pre-ast`, a lone image with a description becomes an implicit
-  -- figure captioned by it. Other formats (docx, LaTeX) read the alt from the
-  -- description only.
-  local description = { pandoc.Str(alt_text) }
-  if alt_text == '' or quarto.format.is_html_output() or quarto.format.is_typst_output() then
-    description = {}
+    kvpairs[#kvpairs + 1] = { 'alt', alt_text }
   end
 
   local img = pandoc.Image(
-    description,
+    {},
     img_path,
     '',
     pandoc.Attr('', classes, kvpairs)
   )
-
-  -- Quarto only promotes a Para holding a lone image with a description, so
-  -- a Plain keeps the description as alt without the implicit figure.
-  if not quarto_reader_ready and #description > 0 then
-    return pandoc.Plain({ img })
-  end
   return pandoc.Para({ img })
 end
 
@@ -2684,12 +2673,63 @@ local function cleanup_cache(doc) -- luacheck: ignore 212
   return nil
 end
 
+--- Whether Quarto will remove a Div for the current format, judged from its
+--- format conditions alone, as Quarto's `propertiesMatch` does in
+--- `customnodes/content-hidden.lua`: a repeated condition matches when any of
+--- its formats matches, and different conditions are ANDed. A
+--- `.content-hidden` Div with a meta or profile condition is kept, as only
+--- Quarto can resolve those.
+--- @param div pandoc.Div
+--- @return boolean
+local function is_hidden_by_format(div)
+  local matches = {}
+  for _, pair in ipairs(div.attributes) do
+    local key, value = pair[1], pair[2]
+    if key == 'when-format' or key == 'unless-format' then
+      matches[key] = matches[key] or quarto.format.is_format(value)
+    end
+  end
+  if matches['when-format'] == nil and matches['unless-format'] == nil then
+    return false
+  end
+  local holds = matches['when-format'] ~= false and matches['unless-format'] ~= true
+  if div.classes:includes('content-visible') then
+    return not holds
+  end
+  if div.classes:includes('content-hidden') then
+    for _, key in ipairs({ 'when-meta', 'unless-meta', 'when-profile', 'unless-profile' }) do
+      if div.attributes[key] ~= nil then
+        return false
+      end
+    end
+    return holds
+  end
+  return false
+end
+
+--- At `pre-ast`, Quarto has not yet removed conditional content, so skip the
+--- blocks it will remove for this format instead of compiling them.
+--- @param div pandoc.Div
+--- @return pandoc.Div|nil div
+--- @return boolean|nil descend False to skip the Div's content
+local function skip_format_hidden_div(div)
+  if not quarto_reader_ready and is_hidden_by_format(div) then
+    return div, false
+  end
+  return nil
+end
+
 -- ============================================================================
 -- FILTER EXPORT
 -- ============================================================================
 
 return check.guard(checker, {
   { Meta = get_configuration },
-  { CodeBlock = process_codeblock, Code = process_inline_code },
+  {
+    traverse = 'topdown',
+    Div = skip_format_hidden_div,
+    CodeBlock = process_codeblock,
+    Code = process_inline_code,
+  },
   { Pandoc = cleanup_cache },
 })

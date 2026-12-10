@@ -6,3 +6,7 @@
 /_disabled-fixture.html
 /_enabled-fixture_files/
 /_disabled-fixture_files/
+/_stage-*.html
+/_stage-*.typ
+/_stage-*.tex
+/_stage-*_files/
