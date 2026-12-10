@@ -1582,14 +1582,10 @@ local function create_image_element(img_path, opts)
     end
   end
 
-  -- Carry the alt text as `fig-alt` so Quarto's figure pipeline copies it onto
-  -- the rendered `<img alt>` (and LaTeX/Typst equivalents). When the image is
-  -- wrapped in a FloatRefTarget, its caption inlines are consumed as the
-  -- caption, so the attribute is the only path that reaches the image alt.
-  --
-  -- Quarto turns an image description into a caption, at `pre-ast` for a lone
-  -- image and at every stage for an image in a layout cell, so the description
-  -- stays empty. Pandoc writers read the alt from the `alt` attribute instead.
+  -- Quarto turns an image description into a caption (at `pre-ast` for a lone
+  -- image, at every stage in a layout cell), so the description stays empty.
+  -- Pandoc writers read the alt from `alt`; Quarto's figure pipeline reads
+  -- `fig-alt` when the image is wrapped in a FloatRefTarget.
   if alt_text ~= '' then
     kvpairs[#kvpairs + 1] = { 'fig-alt', alt_text }
     kvpairs[#kvpairs + 1] = { 'alt', alt_text }
@@ -2677,36 +2673,20 @@ local function cleanup_cache(doc) -- luacheck: ignore 212
   return nil
 end
 
---- Whether the format conditions of a Div hold, as Quarto's `propertiesMatch`
---- checks them in `customnodes/content-hidden.lua`: present conditions are ANDed.
---- @param attributes table Div attributes
---- @return boolean|nil holds Nil when the Div has no format condition
-local function format_conditions_hold(attributes)
-  local when_format = attributes['when-format']
-  local unless_format = attributes['unless-format']
-  if when_format == nil and unless_format == nil then
-    return nil
-  end
-  local holds = true
-  if when_format ~= nil then
-    holds = holds and quarto.format.is_format(when_format)
-  end
-  if unless_format ~= nil then
-    holds = holds and not quarto.format.is_format(unless_format)
-  end
-  return holds
-end
-
 --- Whether Quarto will remove a Div for the current format, judged from its
---- format conditions alone. A `.content-hidden` Div with a meta or profile
---- condition is kept, as only Quarto can resolve those.
+--- format conditions alone, ANDed as Quarto's `propertiesMatch` does in
+--- `customnodes/content-hidden.lua`. A `.content-hidden` Div with a meta or
+--- profile condition is kept, as only Quarto can resolve those.
 --- @param div pandoc.Div
 --- @return boolean
 local function is_hidden_by_format(div)
-  local holds = format_conditions_hold(div.attributes)
-  if holds == nil then
+  local when_format = div.attributes['when-format']
+  local unless_format = div.attributes['unless-format']
+  if when_format == nil and unless_format == nil then
     return false
   end
+  local holds = (when_format == nil or quarto.format.is_format(when_format))
+    and (unless_format == nil or not quarto.format.is_format(unless_format))
   if div.classes:includes('content-visible') then
     return not holds
   end
