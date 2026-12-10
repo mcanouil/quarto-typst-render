@@ -37,9 +37,8 @@ Two other forms break part of the output:
 
 At `pre-ast`, the output changes in these places:
 
-- Quarto has not yet removed conditional content (`.content-visible`, `.content-hidden`). The filter compiles the blocks for the other formats too, and the automatic `typst-block-N` names change.
-- In a figure div that you write (`::: {#fig-x}`), the HTML figure gets an `alt` attribute and the `img-fluid` class.
-- In LaTeX and Word output, the pages of a block with `layout-ncol` have no caption and are not centred.
+- Quarto has not yet removed conditional content (`.content-visible`, `.content-hidden`). The filter skips a block when the output format alone hides it. If the condition also uses `when-meta`, `unless-meta`, `when-profile` or `unless-profile`, the filter compiles the block, and the automatic `typst-block-N` names can change.
+- In a figure div that you write (`::: {#fig-x}`), Quarto gives the HTML figure an `alt` attribute.
 
 The `pre-ast` stage relies on internal Quarto behaviour, which a Quarto release can change.
 
