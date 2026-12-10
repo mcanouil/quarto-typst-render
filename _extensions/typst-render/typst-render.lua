@@ -1583,31 +1583,21 @@ local function create_image_element(img_path, opts)
   -- the rendered `<img alt>` (and LaTeX/Typst equivalents). When the image is
   -- wrapped in a FloatRefTarget, its caption inlines are consumed as the
   -- caption, so the attribute is the only path that reaches the image alt.
+  --
+  -- Quarto turns an image description into a caption, at `pre-ast` for a lone
+  -- image and at every stage for an image in a layout cell, so the description
+  -- stays empty. Pandoc writers read the alt from the `alt` attribute instead.
   if alt_text ~= '' then
     kvpairs[#kvpairs + 1] = { 'fig-alt', alt_text }
-  end
-
-  -- HTML and Typst take the alt from `fig-alt`, so the description stays empty
-  -- there: at `pre-ast`, a lone image with a description becomes an implicit
-  -- figure captioned by it. Other formats (docx, LaTeX) read the alt from the
-  -- description only.
-  local description = { pandoc.Str(alt_text) }
-  if alt_text == '' or quarto.format.is_html_output() or quarto.format.is_typst_output() then
-    description = {}
+    kvpairs[#kvpairs + 1] = { 'alt', alt_text }
   end
 
   local img = pandoc.Image(
-    description,
+    {},
     img_path,
     '',
     pandoc.Attr('', classes, kvpairs)
   )
-
-  -- Quarto only promotes a Para holding a lone image with a description, so
-  -- a Plain keeps the description as alt without the implicit figure.
-  if not quarto_reader_ready and #description > 0 then
-    return pandoc.Plain({ img })
-  end
   return pandoc.Para({ img })
 end
 
