@@ -74,7 +74,8 @@ A `{typst}` block becomes an image, built by the Typst binary Quarto already shi
 
 ::: {.callout-important}
 Reference the filter by name, without an `at:` stage.
-It registers itself at the several stages it needs, and pinning it to one breaks cross-referencing and the `math: typst` takeover.
+The extension runs its filters at the stages that they need.
+[Enabling the filter](reference.qmd#enabling-the-filter) explains the stages, and how to run the filter at `pre-ast`.
 :::
 
 ## Quick start

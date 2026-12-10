@@ -13,8 +13,35 @@ filters:
 
 ::: {.callout-important}
 Reference it by name, with no `at:` stage.
-It registers itself at the several stages it needs, and pinning it to one breaks cross-referencing and the `math: typst` takeover.
+The extension runs two filters: `typst-render.lua` at `pre-quarto` and `typst-math.lua` at `post-quarto`.
+`math: typst` needs `typst-math.lua` to run after Quarto numbers the equations.
 :::
+
+### Running at `pre-ast`
+
+If a filter that runs before `pre-quarto` must see the compiled images instead of the `{typst}` blocks, you can run `typst-render.lua` at `pre-ast`.
+List both files, and keep `typst-math.lua` at `post-quarto`:
+
+```yaml
+filters:
+  - at: pre-ast
+    path: _extensions/mcanouil/typst-render/typst-render.lua
+  - at: post-quarto
+    path: _extensions/mcanouil/typst-render/typst-math.lua
+```
+
+Two other forms break part of the output:
+
+- If you pin the extension by name (`path: typst-render`), Quarto moves both filters to `pre-ast`. Then `@eq-` cross-references fail with `Unable to resolve crossref`.
+- If you list only `typst-render.lua`, `math: typst` has no effect. The equations are read as LaTeX.
+
+At `pre-ast`, the output changes in these places:
+
+- Quarto has not yet removed conditional content (`.content-visible`, `.content-hidden`). The filter compiles the blocks for the other formats too, and the automatic `typst-block-N` names change.
+- In a figure div that you write (`::: {#fig-x}`), the HTML figure gets an `alt` attribute and the `img-fluid` class.
+- In LaTeX and Word output, the pages of a block with `layout-ncol` have no caption and are not centred.
+
+The `pre-ast` stage relies on internal Quarto behaviour, which a Quarto release can change.
 
 ## Engines
 
@@ -277,9 +304,16 @@ Use `.at(name, default: ...)` for a role the brand may leave out.
 ## Interactions
 
 ::: {.callout-caution}
-`code-window` claims ```` ```{typst} ```` blocks at `pre-quarto` and rewrites them into decorated code blocks, so this filter never sees them and no figure is produced.
-Do not run both on the same document.
+List `typst-render` before `code-window` in `filters`.
+Both run at `pre-quarto`, in the order of the list.
+If `code-window` runs first, it puts each ```` ```{typst} ```` figure inside a code window: an empty wrapper in HTML, and a window titled `{typst}` in Typst output.
 :::
+
+```yaml
+filters:
+  - typst-render
+  - code-window
+```
 
 ## Limitations
 

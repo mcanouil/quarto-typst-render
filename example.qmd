@@ -99,7 +99,8 @@ filters:
   - typst-render
 ```
 
-The extension registers its filters at the pipeline stages it needs (cross-referencing and the `math: typst` equation takeover both depend on this), so reference it by name and do not pin it to a single stage with `at:`.
+Reference the extension by name, without an `at:` stage.
+The extension runs `typst-render.lua` at `pre-quarto` and `typst-math.lua` at `post-quarto`, and `math: typst` needs that second stage.
 
 Then write Typst code blocks in your document:
 
