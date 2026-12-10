@@ -37,7 +37,7 @@ Two other forms break part of the output:
 
 At `pre-ast`, the output changes in these places:
 
-- Quarto has not yet removed conditional content (`.content-visible`, `.content-hidden`). The filter skips a block when the output format alone hides it. If the condition also uses `when-meta`, `unless-meta`, `when-profile` or `unless-profile`, the filter compiles the block, and the automatic `typst-block-N` names can change.
+- Quarto has not yet removed conditional content (`.content-visible`, `.content-hidden`). The filter skips the blocks in a `.content-visible` or `.content-hidden` div when the output format alone hides the div. The filter compiles the blocks in other cases, and the automatic `typst-block-N` and `typst-inline-N` names can change. These cases are a condition that also uses `when-meta`, `unless-meta`, `when-profile` or `unless-profile`, and a condition on a span or on the code block itself.
 - In a figure div that you write (`::: {#fig-x}`), Quarto gives the HTML figure an `alt` attribute.
 
 The `pre-ast` stage relies on internal Quarto behaviour, which a Quarto release can change.
