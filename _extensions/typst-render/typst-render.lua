@@ -2674,19 +2674,25 @@ local function cleanup_cache(doc) -- luacheck: ignore 212
 end
 
 --- Whether Quarto will remove a Div for the current format, judged from its
---- format conditions alone, ANDed as Quarto's `propertiesMatch` does in
---- `customnodes/content-hidden.lua`. A `.content-hidden` Div with a meta or
---- profile condition is kept, as only Quarto can resolve those.
+--- format conditions alone, as Quarto's `propertiesMatch` does in
+--- `customnodes/content-hidden.lua`: a repeated condition matches when any of
+--- its formats matches, and different conditions are ANDed. A
+--- `.content-hidden` Div with a meta or profile condition is kept, as only
+--- Quarto can resolve those.
 --- @param div pandoc.Div
 --- @return boolean
 local function is_hidden_by_format(div)
-  local when_format = div.attributes['when-format']
-  local unless_format = div.attributes['unless-format']
-  if when_format == nil and unless_format == nil then
+  local matches = {}
+  for _, pair in ipairs(div.attributes) do
+    local key, value = pair[1], pair[2]
+    if key == 'when-format' or key == 'unless-format' then
+      matches[key] = matches[key] or quarto.format.is_format(value)
+    end
+  end
+  if matches['when-format'] == nil and matches['unless-format'] == nil then
     return false
   end
-  local holds = (when_format == nil or quarto.format.is_format(when_format))
-    and (unless_format == nil or not quarto.format.is_format(unless_format))
+  local holds = matches['when-format'] ~= false and matches['unless-format'] ~= true
   if div.classes:includes('content-visible') then
     return not holds
   end
