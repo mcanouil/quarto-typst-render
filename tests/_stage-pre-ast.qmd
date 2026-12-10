@@ -1,0 +1,67 @@
+---
+title: "Stage fixture, pre-ast"
+engine: markdown
+filters:
+  - at: pre-ast
+    path: _extensions/typst-render/typst-render.lua
+  - at: post-quarto
+    path: _extensions/typst-render/typst-math.lua
+---
+
+A multi-page block laid out in columns:
+
+```{typst}
+//| pages: all
+//| format: png
+//| layout-ncol: "2"
+#set page(width: 4cm, height: 3cm)
+Page one
+#pagebreak()
+Page two
+```
+
+::: {.content-visible when-format="latex"}
+
+```{typst}
+//| format: png
+#set page(width: 4cm, height: 3cm)
+LaTeX only
+```
+
+:::
+
+::: {.content-hidden when-format="html"}
+
+```{typst}
+//| format: png
+#set page(width: 4cm, height: 3cm)
+Hidden in HTML
+```
+
+:::
+
+::: {.content-visible when-format="html" when-format="typst"}
+
+```{typst}
+//| format: png
+#set page(width: 4cm, height: 3cm)
+HTML or Typst
+```
+
+:::
+
+::: {.content-hidden when-format="html" when-meta="never"}
+
+```{typst}
+//| format: png
+#set page(width: 4cm, height: 3cm)
+Meta condition
+```
+
+:::
+
+```{typst}
+//| format: png
+#set page(width: 4cm, height: 3cm)
+After
+```
