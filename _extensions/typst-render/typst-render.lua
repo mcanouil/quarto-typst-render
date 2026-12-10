@@ -1563,7 +1563,10 @@ local function create_image_element(img_path, opts)
   local alt_text = cell.resolve_alt(opts, fallback)
 
   local classes = {}
-  if quarto.format.is_html_output() then
+  -- At `pre-ast`, Quarto copies the classes of a lone image onto its figure
+  -- div (`parsefiguredivs.lua`), and its `responsive.lua` pass adds
+  -- `img-fluid` to the image later.
+  if quarto_reader_ready and quarto.format.is_html_output() then
     classes[#classes + 1] = 'img-fluid'
   end
   if type(opts.classes) == 'string' and opts.classes ~= '' then
