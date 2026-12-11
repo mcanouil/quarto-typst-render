@@ -169,7 +169,7 @@ Set under `extensions.typst-render`.
 | `margin` | `0.5em` | Page margin, or block inset with `output: asis`. |
 | `background` | `none` | Page fill, or the block fill with `output: asis`. A Typst colour, `auto` to read `_brand.yml`, or a map with `light` and `dark` keys. |
 | `foreground` | | Text fill for the compiled image, taking the same three shapes. |
-| `preamble` | | Typst code, or paths to `.typ` files, prepended to every block. |
+| `preamble` | | Typst code, or paths to `.typ` files, prepended to every block. In the front matter the value is read as Markdown, so put code with quotes, `$`, apostrophes, or more than one line in a `.typ` file or in backticks. |
 | `root` | | Root directory for compilation. Global only. |
 | `font-path`, `package-path` | | Extra fonts, and a package directory for offline builds. Global only. |
 | `input` | | Key-value pairs passed as `--input`, readable through `sys.inputs`. |

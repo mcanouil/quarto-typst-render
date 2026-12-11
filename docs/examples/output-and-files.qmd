@@ -45,13 +45,27 @@ Every block can then call it:
 ```
 
 A path is resolved against the document directory, and a leading `/` means the project root.
-Short code is written straight into the option instead:
+Short code is written straight into the option instead.
+The front matter is read as Markdown, which changes quotes, apostrophes, and `$`.
+Put each line of code in backticks so that it reaches Typst unchanged:
 
 ```yaml
 extensions:
   typst-render:
-    preamble: "#set text(font: \"Inter\", size: 12pt)"
+    preamble: '`#set text(font: "Inter", size: 12pt)`'
 ```
+
+For more than one line, use one backticked line for each line of code:
+
+```yaml
+extensions:
+  typst-render:
+    preamble: |
+      `#set text(font: "Inter", size: 12pt)`
+      `#let accent = rgb("#0f766e")`
+```
+
+The extension reports an error when Markdown has changed the code.
 
 ## An external file
 

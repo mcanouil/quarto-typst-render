@@ -60,7 +60,7 @@ options:
   preamble:
     type: [string, array]
     default: ""
-    description: "Typst code or path(s) to .typ file(s) prepended before user code. Accepts a string or list of strings."
+    description: "Typst code or path(s) to .typ file(s) prepended before user code. Accepts a string or list of strings. In the front matter a value is read as Markdown: put code with quotes, $, apostrophes, or more than one line in a .typ file or in backticks."
     items:
       type: string
     completion:

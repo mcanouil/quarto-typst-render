@@ -8,6 +8,8 @@
 
 local M = {}
 
+local paths = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/paths.lua'):gsub('%.lua$', ''))
+
 --- Resolved Typst binary path (cached across calls).
 local bin_cache = nil
 local bin_checked = false
@@ -153,6 +155,31 @@ end
 --- @return string Cache subdirectory (e.g. ".quarto/typst-render/index")
 function M.doc_cache_subdir()
   return pandoc.path.join({ '.quarto/typst-render', M.doc_stem() })
+end
+
+--- Resolve a path to absolute, accounting for document directory.
+--- Leading '/' paths are resolved relative to the project root.
+--- Other paths are resolved relative to the document directory.
+--- @param path string The path to resolve
+--- @return string Absolute path
+function M.resolve_to_absolute(path)
+  -- Leading '/' means project root
+  if path:sub(1, 1) == '/' then
+    return paths.resolve_project_path(path)
+  end
+  -- Relative path: resolve against the document's directory
+  local input_file = quarto.doc.input_file
+  if input_file and input_file ~= '' then
+    local doc_dir = pandoc.path.directory(input_file)
+    if doc_dir and doc_dir ~= '' and doc_dir ~= '.' then
+      return pandoc.path.join({ quarto.project.directory, doc_dir, path })
+    end
+  end
+  -- Document is at project root
+  if quarto.project.directory then
+    return pandoc.path.join({ quarto.project.directory, path })
+  end
+  return path
 end
 
 return M

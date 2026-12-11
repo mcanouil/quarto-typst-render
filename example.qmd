@@ -685,7 +685,7 @@ This is useful for setting global styles or importing packages.
 ```yaml
 extensions:
   typst-render:
-    preamble: '#set text(font: "Libertinus Serif")'
+    preamble: '`#set text(font: "Libertinus Serif")`'
 ```
 
 ### File-Based Preamble

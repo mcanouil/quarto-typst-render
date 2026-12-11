@@ -1,0 +1,16 @@
+---
+title: "Preamble fixture"
+engine: markdown
+format: html
+filters:
+  - typst-render
+extensions:
+  typst-render:
+    preamble: |
+      `#let greet = "hi"`
+      `#let twice(x) = $x + x$`
+---
+
+```{typst}
+#greet $twice(1)$
+```

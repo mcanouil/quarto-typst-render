@@ -1,0 +1,16 @@
+---
+title: "Preamble fixture"
+engine: markdown
+format: html
+filters:
+  - typst-render
+extensions:
+  typst-render:
+    preamble: |
+      #import "@preview/physica:0.9.8": *
+      #let conj(z) = $macron(z)$
+---
+
+```{typst}
+$conj(z)$
+```

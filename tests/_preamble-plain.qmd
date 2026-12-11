@@ -1,0 +1,14 @@
+---
+title: "Preamble fixture"
+engine: markdown
+format: html
+filters:
+  - typst-render
+extensions:
+  typst-render:
+    preamble: "#let answer = 42"
+---
+
+```{typst}
+#answer
+```
