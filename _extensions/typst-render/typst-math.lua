@@ -10,6 +10,10 @@
 ---   output (Typst >= 0.15) it compiles the math to native MathML. Runs at
 ---   post-quarto so Quarto's equation numbering and `@eq-` cross-references, which
 ---   wrap equations in a labelled span, are already in place and left untouched.
+---   It also copies the `alt` attribute of an image into its empty description
+---   for the writers that read alt text only from the description. Quarto has
+---   built its captions from image descriptions by this stage, so the copy
+---   cannot become a caption.
 
 local EXTENSION_NAME = 'typst-render'
 
@@ -37,6 +41,10 @@ local package_path = nil
 
 --- In-render cache of compiled math bodies, keyed by Typst source.
 local html_cache = {}
+
+--- Whether the filter runs at `pre-ast` (set during Meta pass), where Quarto
+--- has not yet turned image descriptions into captions.
+local at_pre_ast = false
 
 --- Resolve the Typst binary path.
 --- @return string|nil
@@ -202,6 +210,9 @@ local function configure(meta)
   html_cache = {}
   typst_cli.reset_head_injection()
   cache_subdir = typst_cli.doc_cache_subdir()
+  -- Quarto removes `quarto_pandoc_reader_opts` from the metadata when it
+  -- captures its reader options, so the key is only present at `pre-ast`.
+  at_pre_ast = meta['quarto_pandoc_reader_opts'] ~= nil
 
   local ext_config = meta_mod.get_extension_config(meta, EXTENSION_NAME) or meta['typst-render']
   local math_opt = ext_config and ext_config['math'] and pandoc.utils.stringify(ext_config['math'])
@@ -243,7 +254,43 @@ local function configure(meta)
   return meta
 end
 
+--- Pandoc 3.13 writers that write the image description as alt text and
+--- ignore the `alt` attribute. JATS is matched with Quarto's helper, which
+--- covers its variants. The PowerPoint writer is left out: it shows the
+--- description as a visible caption.
+local DESCRIPTION_ALT_WRITERS = {
+  asciidoc = true,
+  asciidoc_legacy = true,
+  asciidoctor = true,
+  docbook = true,
+  docbook4 = true,
+  docbook5 = true,
+  dokuwiki = true,
+  man = true,
+  mediawiki = true,
+  ms = true,
+  rst = true,
+  texinfo = true,
+  textile = true,
+}
+
+--- Copy the `alt` attribute of an image into its empty description.
+--- @param img pandoc.Image
+--- @return pandoc.Image|nil
+local function copy_alt_to_description(img)
+  if at_pre_ast or not (DESCRIPTION_ALT_WRITERS[FORMAT] or quarto.format.is_jats_output()) then
+    return nil
+  end
+  local alt = img.attributes['alt']
+  if #img.caption > 0 or not alt or alt == '' then
+    return nil
+  end
+  img.caption = pandoc.Inlines(alt)
+  return img
+end
+
 return check.guard(checker, {
   { Meta = configure },
   { Math = process_math },
+  { Image = copy_alt_to_description },
 })

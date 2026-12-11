@@ -15,6 +15,7 @@ filters:
 Reference it by name, with no `at:` stage.
 The extension runs two filters: `typst-render.lua` at `pre-quarto` and `typst-math.lua` at `post-quarto`.
 `math: typst` needs `typst-math.lua` to run after Quarto numbers the equations.
+`typst-math.lua` also gives the alt text of the compiled images to the formats that read it from the image description, such as reStructuredText, JATS and DocBook.
 :::
 
 ### Running at `pre-ast`
@@ -32,8 +33,8 @@ filters:
 
 Two other forms break part of the output:
 
-- If you pin the extension by name (`path: typst-render`), Quarto moves both filters to `pre-ast`. Then `@eq-` cross-references fail with `Unable to resolve crossref`.
-- If you list only `typst-render.lua`, `math: typst` has no effect. The equations are read as LaTeX.
+- If you pin the extension by name (`path: typst-render`), Quarto moves both filters to `pre-ast`. Then `@eq-` cross-references fail with `Unable to resolve crossref`, and the compiled images have no alt text in reStructuredText, JATS and DocBook.
+- If you list only `typst-render.lua`, `math: typst` has no effect. The equations are read as LaTeX. The compiled images also have no alt text in reStructuredText, JATS and DocBook.
 
 At `pre-ast`, the output changes in these places:
 
