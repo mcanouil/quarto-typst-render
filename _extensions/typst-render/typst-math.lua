@@ -20,6 +20,7 @@ local EXTENSION_NAME = 'typst-render'
 local log = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/logging.lua'):gsub('%.lua$', ''))
 local meta_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/metadata.lua'):gsub('%.lua$', ''))
 local paths = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/paths.lua'):gsub('%.lua$', ''))
+local imports = require(quarto.utils.resolve_path('_modules/imports.lua'):gsub('%.lua$', ''))
 local preamble = require(quarto.utils.resolve_path('_modules/preamble.lua'):gsub('%.lua$', ''))
 local typst_cli = require(quarto.utils.resolve_path('_modules/typst-cli.lua'):gsub('%.lua$', ''))
 local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.lua'):gsub('%.lua$', ''))
@@ -42,6 +43,10 @@ local package_path = nil
 
 --- Typst code put before every equation, from the `math-preamble` option.
 local math_preamble = nil
+
+--- Content of the local files that `math-preamble` imports, part of the disk
+--- cache key so that an edit to one of them recompiles the equations.
+local import_content = ''
 
 --- Compilation root for HTML equations: the `root` option, else the document
 --- directory, as for blocks, so relative imports resolve the same way.
@@ -99,7 +104,8 @@ local function inject_number_css_once()
 end
 
 --- Compile a Typst math expression to HTML and return its `<body>` content.
---- Memoised in-render and cached on disk, both keyed by the Typst source.
+--- Memoised in-render by the Typst source, and cached on disk by the source plus
+--- the content of the files that `math-preamble` imports.
 --- @param source string Full Typst source (e.g. "$ x^2 $")
 --- @return string|nil Body inner HTML, or nil on failure
 local function compile_math_html(source)
@@ -116,7 +122,7 @@ local function compile_math_html(source)
   if not abs_cache then
     return nil
   end
-  local hash = pandoc.utils.sha1(source):sub(1, 12)
+  local hash = pandoc.utils.sha1(source .. '\0' .. import_content):sub(1, 12)
   local abs_output = pandoc.path.join({ abs_cache, 'typst-math-' .. hash .. '.html' })
 
   local html = typst_cli.read_file(abs_output)
@@ -238,8 +244,9 @@ local function configure(meta)
   css_injected = false
   html_cache = {}
   math_preamble = nil
+  import_content = ''
   compile_root = '.'
-  preamble.reset()
+  typst_cli.reset_read_cache()
   typst_cli.reset_head_injection()
   cache_subdir = typst_cli.doc_cache_subdir()
   -- Quarto removes `quarto_pandoc_reader_opts` from the metadata when it
@@ -272,6 +279,9 @@ local function configure(meta)
   local root = ext_config['root'] and pandoc.utils.stringify(ext_config['root']) or '.'
   compile_root = pandoc.path.normalize(typst_cli.resolve_to_absolute(root))
   math_preamble = preamble.resolve(preamble.read_meta(ext_config['math-preamble'], 'math-preamble'))
+  if math_preamble then
+    import_content = imports.collect(math_preamble, compile_root, compile_root, {})
+  end
 
   -- Only HTML output that can run Typst HTML export gets the MathML takeover;
   -- on an older Typst, leave Quarto's renderer in place. Typst output always

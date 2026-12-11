@@ -75,6 +75,20 @@ else
 	report "sub/_math-import: the HTML render failed."
 fi
 
+# A second render, with the cache kept, sees a change in an imported file.
+lib_source="$(cat sub/lib.typ)"
+restore_lib() {
+	printf '%s\n' "${lib_source}" >sub/lib.typ
+}
+trap restore_lib EXIT
+printf '#let dbl(x) = $5 x$\n' >sub/lib.typ
+if quarto render sub/_math-import.qmd --to html >sub/_math-import.edited.log 2>&1; then
+	grep -q '<mn>5</mn>' sub/_math-import.html || report "sub/_math-import: an equation kept the old content of an imported file."
+else
+	report "sub/_math-import: the HTML render after the edit failed."
+fi
+restore_lib
+
 if render sub/_math-import typst; then
 	grep -qF 'Before #[#import "lib.typ": dbl' sub/_math-import.typ || report "sub/_math-import: the Typst equation has no preamble."
 	if ! awk '/Before #\[/ { open = 1 } open && /^$/ { blank = 1 } /\$dbl\(y\)\$\] after\./ { open = 0 } END { exit blank }' sub/_math-import.typ; then
