@@ -40,7 +40,7 @@ quarto render _alt-default.qmd --to textile >/dev/null 2>&1
 if ! grep -q '(#set page' _alt-default.txt; then
 	report "default: Textile images have no alt text."
 fi
-if grep -q '#set page' <<<"$(grep -A1 '<caption>' _alt-name-pin.xml || true)"; then
+if grep -q '<caption>' _alt-name-pin.xml; then
 	report "name pin: JATS shows the Typst source as a caption."
 fi
 
