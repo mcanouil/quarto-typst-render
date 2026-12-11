@@ -1,0 +1,35 @@
+version: 1
+root: ..
+build: _samples
+output: assets/gallery
+base-path: "/quarto-typst-render"
+inputs:
+  - _samples
+  - ../_extensions/typst-render
+  - _scripts/capture.sh
+  - _scripts/render-samples.sh
+  - _scripts/sync-extension.sh
+shots:
+  - name: deck-revealjs-1
+    source: _output/deck.html
+    kind: revealjs
+    target: "#/side-by-side"
+    viewport: {width: 1280, height: 720}
+  - name: deck-revealjs-2
+    source: _output/deck.html
+    kind: revealjs
+    target: "#/chart"
+    viewport: {width: 1280, height: 720}
+  - name: deck-revealjs-3
+    source: _output/deck.html
+    kind: revealjs
+    target: "#/line-steps"
+    viewport: {width: 1280, height: 720}
+  - name: report-pdf-1
+    source: _output/report-pdf.pdf
+    kind: pdf
+    target: "1"
+  - name: report-docx-1
+    source: _output/report-docx.docx
+    kind: docx
+    target: "1"
