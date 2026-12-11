@@ -20,6 +20,7 @@ local EXTENSION_NAME = 'typst-render'
 local log = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/logging.lua'):gsub('%.lua$', ''))
 local meta_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/metadata.lua'):gsub('%.lua$', ''))
 local paths = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/paths.lua'):gsub('%.lua$', ''))
+local preamble = require(quarto.utils.resolve_path('_modules/preamble.lua'):gsub('%.lua$', ''))
 local typst_cli = require(quarto.utils.resolve_path('_modules/typst-cli.lua'):gsub('%.lua$', ''))
 local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.lua'):gsub('%.lua$', ''))
 local check = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/schema-check.lua'):gsub('%.lua$', ''))
@@ -38,6 +39,13 @@ local css_injected = false
 --- with the same resources as `format: html` blocks.
 local font_paths = nil
 local package_path = nil
+
+--- Typst code put before every equation, from the `math-preamble` option.
+local math_preamble = nil
+
+--- Compilation root for HTML equations: the `root` option, else the document
+--- directory, as for blocks, so relative imports resolve the same way.
+local compile_root = '.'
 
 --- In-render cache of compiled math bodies, keyed by Typst source.
 local html_cache = {}
@@ -113,8 +121,7 @@ local function compile_math_html(source)
 
   local html = typst_cli.read_file(abs_output)
   if not html then
-    local root = quarto.project.directory or '.'
-    local args = { 'compile', '--format', 'html', '--features', 'html', '--root', root }
+    local args = { 'compile', '--format', 'html', '--features', 'html', '--root', compile_root }
     if font_paths then
       for _, p in ipairs(font_paths) do
         args[#args + 1] = '--font-path'
@@ -127,8 +134,12 @@ local function compile_math_html(source)
     end
     args[#args + 1] = '-'
     args[#args + 1] = abs_output
+    -- Typst prints its own diagnostic; the error that pandoc.pipe raises
+    -- holds only the exit code.
     local ok = pcall(pandoc.pipe, bin, args, source)
     if not ok then
+      log.log_error(EXTENSION_NAME, 'Compilation failed for equation: ' .. source:match('[^\n]*$'))
+      html_cache[source] = false
       return nil
     end
     html = typst_cli.read_file(abs_output)
@@ -143,12 +154,22 @@ local function compile_math_html(source)
   return body
 end
 
+--- Put the `math-preamble` before an equation.
+--- @param equation string Typst equation, with its `$` delimiters
+--- @return string Typst source
+local function with_preamble(equation)
+  if not math_preamble then
+    return equation
+  end
+  return math_preamble .. '\n' .. equation
+end
+
 --- Replace a Math element rendered for HTML output with native MathML.
 --- @param m pandoc.Math
 --- @return pandoc.Inline|nil
 local function render_html_math(m)
   if m.mathtype == 'InlineMath' then
-    local body = compile_math_html('$' .. m.text .. '$')
+    local body = compile_math_html(with_preamble('$' .. m.text .. '$'))
     if not body then
       return nil
     end
@@ -162,7 +183,7 @@ local function render_html_math(m)
   -- the first, which the single-equation common case never hits).
   local number = m.text:match('\\tag%{(%d+)%}') or m.text:match('\\qquad%((%d+)%)')
   local cleaned = m.text:gsub('\\tag%{%d+%}', ''):gsub('\\qquad%((%d+)%)', '')
-  local body = compile_math_html('$ ' .. cleaned .. ' $')
+  local body = compile_math_html(with_preamble('$ ' .. cleaned .. ' $'))
   if not body then
     return nil
   end
@@ -185,7 +206,15 @@ local function process_math(m)
     -- Emit Typst math verbatim so Pandoc's writer does not treat it as LaTeX.
     -- Display math sits inside Quarto's #math.equation([...]) wrapper, where a
     -- $...$ equation is the valid markup-mode form.
-    return pandoc.RawInline('typst', '$' .. m.text .. '$')
+    local equation = '$' .. m.text .. '$'
+    if not math_preamble then
+      return pandoc.RawInline('typst', equation)
+    end
+    -- Scoped so that `#let` and `#set` stay inside the equation. A blank line
+    -- inside inline content starts a paragraph, and a `.typ` preamble ends
+    -- with a newline, so runs of newlines collapse to one.
+    local scoped = with_preamble(equation):gsub('\n%s*\n+', '\n')
+    return pandoc.RawInline('typst', '#[' .. scoped .. ']')
   end
 
   if html_mode then
@@ -208,6 +237,9 @@ local function configure(meta)
   package_path = nil
   css_injected = false
   html_cache = {}
+  math_preamble = nil
+  compile_root = '.'
+  preamble.reset()
   typst_cli.reset_head_injection()
   cache_subdir = typst_cli.doc_cache_subdir()
   -- Quarto removes `quarto_pandoc_reader_opts` from the metadata when it
@@ -221,8 +253,8 @@ local function configure(meta)
   end
 
   -- Resolve the same font/package directories the render filter uses, so equations
-  -- compiled here match `format: html` blocks. (root and input are not applied:
-  -- self-contained equations do not reference files or sys.inputs.)
+  -- compiled here match `format: html` blocks. (input is not applied: equations
+  -- do not read sys.inputs.)
   if ext_config['font-path'] ~= nil then
     local raw = ext_config['font-path']
     if pandoc.utils.type(raw) == 'List' then
@@ -237,6 +269,9 @@ local function configure(meta)
   if ext_config['package-path'] ~= nil then
     package_path = pandoc.utils.stringify(ext_config['package-path'])
   end
+  local root = ext_config['root'] and pandoc.utils.stringify(ext_config['root']) or '.'
+  compile_root = pandoc.path.normalize(typst_cli.resolve_to_absolute(root))
+  math_preamble = preamble.resolve(preamble.read_meta(ext_config['math-preamble'], 'math-preamble'))
 
   -- Only HTML output that can run Typst HTML export gets the MathML takeover;
   -- on an older Typst, leave Quarto's renderer in place. Typst output always

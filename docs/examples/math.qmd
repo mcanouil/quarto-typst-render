@@ -9,6 +9,7 @@ engine: markdown
 extensions:
   typst-render:
     math: typst
+    math-preamble: '`#let conj(z) = $macron(z)$`'
 ---
 
 Quarto reads `$...$` and `$$...$$` as LaTeX.
@@ -123,6 +124,35 @@ abs(x) = cases(
 $$
 
 The [Typst maths reference](https://typst.app/docs/reference/math/) lists every symbol and function.
+
+## Definitions for every equation
+
+`math-preamble` holds Typst code that every equation can use: package imports and your own functions.
+It takes the same values as `preamble`: Typst code, a path to a `.typ` file, or a list of them.
+
+```yaml
+extensions:
+  typst-render:
+    math: typst
+    math-preamble: |
+      `#import "@preview/physica:0.9.8": *`
+      `#let conj(z) = $macron(z)$`
+```
+
+With this front matter, `$pdv(f, x)$` writes a partial derivative and `$conj(z)$` writes a complex conjugate.
+The front matter is read as Markdown, so put each line in backticks, or put the code in a `.typ` file.
+
+This page defines `conj` in its own front matter:
+
+```markdown
+The conjugate of $z$ is $conj(z)$.
+```
+
+The conjugate of $z$ is $conj(z)$.
+
+Each equation gets its own copy of the code, so a `#let` or `#set` in it does not change the rest of the document.
+`math-preamble` is separate from `preamble`, which is for blocks.
+Keep `#set page` and other page rules out of `math-preamble`: an equation is not a page, and Typst stops with an error.
 
 ## Equations that work everywhere
 

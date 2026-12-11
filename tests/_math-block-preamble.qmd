@@ -1,0 +1,19 @@
+---
+title: "Maths preamble fixture"
+engine: markdown
+format: html
+filters:
+  - typst-render
+extensions:
+  typst-render:
+    math: typst
+    preamble: '#set page(width: 5cm)'
+---
+
+Inline $x^2$ here.
+
+$$
+x^3
+$$ {#eq-cube}
+
+See @eq-cube.

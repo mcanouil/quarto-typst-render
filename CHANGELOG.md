@@ -6,6 +6,7 @@
 - fix: When `typst-render.lua` runs at `pre-ast`, skip the blocks that conditional content hides for the output format, and leave `img-fluid` off a figure div. (#137)
 - fix: Keep the alt text of compiled images in reStructuredText, JATS, DocBook, AsciiDoc, Textile and the other formats that read it from the image description.
 - fix: Pass a front matter `preamble` to Typst unchanged, or report an error when Markdown has changed it. (#141)
+- feat: Add the `math-preamble` option, so equations written with `math: typst` can use imported packages and your own definitions. (#142)
 
 ## 0.23.0 (2026-12-02)
 

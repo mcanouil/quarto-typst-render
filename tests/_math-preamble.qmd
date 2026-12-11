@@ -1,0 +1,21 @@
+---
+title: "Maths preamble fixture"
+engine: markdown
+format: html
+filters:
+  - typst-render
+extensions:
+  typst-render:
+    math: typst
+    math-preamble: |
+      `#import "@preview/physica:0.9.8": *`
+      `#let conj(z) = $macron(z)$`
+---
+
+Inline $conj(z)$ and $pdv(f, x)$.
+
+$$
+conj(w)
+$$ {#eq-c}
+
+See @eq-c.

@@ -3,3 +3,4 @@ project:
   render:
     - _enabled-fixture.qmd
     - _disabled-fixture.qmd
+    - sub/_math-import.qmd
