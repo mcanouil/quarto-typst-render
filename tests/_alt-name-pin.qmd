@@ -1,5 +1,5 @@
 ---
-title: "JATS fixture, pinned by name at pre-ast"
+title: "Alt text fixture, pinned by name at pre-ast"
 engine: markdown
 filters:
   - at: pre-ast

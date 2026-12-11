@@ -1,5 +1,5 @@
 ---
-title: "JATS fixture, default"
+title: "Alt text fixture, default"
 engine: markdown
 filters:
   - typst-render

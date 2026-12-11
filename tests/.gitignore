@@ -10,6 +10,7 @@
 /_stage-*.typ
 /_stage-*.tex
 /_stage-*.rst
-/_jats-*.xml
-/_jats-*_files/
+/_alt-*.xml
+/_alt-*.txt
+/_alt-*_files/
 /_stage-*_files/

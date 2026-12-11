@@ -271,6 +271,7 @@ local DESCRIPTION_ALT_WRITERS = {
   ms = true,
   rst = true,
   texinfo = true,
+  textile = true,
 }
 
 --- Copy the `alt` attribute of an image into its empty description.

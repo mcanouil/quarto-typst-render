@@ -31,12 +31,16 @@ for stage in default pre-ast; do
 done
 
 for fixture in default name-pin; do
-	quarto render "_jats-${fixture}.qmd" --to jats >/dev/null 2>&1
+	quarto render "_alt-${fixture}.qmd" --to jats >/dev/null 2>&1
 done
-if ! grep -q '<alt-text>#set page' _jats-default.xml; then
+if ! grep -q '<alt-text>#set page' _alt-default.xml; then
 	report "default: JATS images have no alt text."
 fi
-if grep -q '#set page' <<<"$(grep -A1 '<caption>' _jats-name-pin.xml || true)"; then
+quarto render _alt-default.qmd --to textile >/dev/null 2>&1
+if ! grep -q '(#set page' _alt-default.txt; then
+	report "default: Textile images have no alt text."
+fi
+if grep -q '#set page' <<<"$(grep -A1 '<caption>' _alt-name-pin.xml || true)"; then
 	report "name pin: JATS shows the Typst source as a caption."
 fi
 
