@@ -53,8 +53,8 @@ if ! render _preamble-mixed; then
 	report "_preamble-mixed: the render failed."
 else
 	expect_block _preamble-mixed
-	if ! grep -qF "${rejected}" _preamble-mixed.log; then
-		report "_preamble-mixed: the rejected item was not reported."
+	if ! grep -qF "'preamble' (item 1) was read as Markdown" _preamble-mixed.log; then
+		report "_preamble-mixed: the rejected item was not reported by position."
 	fi
 fi
 

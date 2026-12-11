@@ -134,7 +134,7 @@ function M.read_file_cached(path)
   return content or nil
 end
 
---- Clear the file cache. Each filter calls this in its Meta pass.
+--- Clear the file cache. A filter that reads through it calls this in its Meta pass.
 function M.reset_read_cache()
   read_cache = {}
 end

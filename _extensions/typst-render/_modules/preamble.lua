@@ -4,7 +4,7 @@
 --- @copyright 2026 Mickaël Canouil
 --- @author Mickaël Canouil
 --- @version 1.0.0
---- @brief Shared preamble helpers used by both the typst-render and typst-math filters.
+--- @brief Preamble helpers: read a preamble from metadata and resolve it to Typst code.
 --- @description Pandoc parses every metadata string as Markdown, so a front
 ---   matter preamble arrives as inlines or blocks rather than as text. This
 ---   module recovers the text where it can be recovered exactly, and reports
@@ -98,9 +98,9 @@ end
 
 --- Read one metadata entry as verbatim text.
 --- @param value any Metadata value
---- @param option string Option name, for the error message
+--- @param label string Option name, with the list position when there is one
 --- @return string|nil Verbatim text, or nil when it is empty or rejected
-local function read_entry(value, option)
+local function read_entry(value, label)
   if type(value) == 'string' then
     return value ~= '' and value or nil
   end
@@ -122,8 +122,9 @@ local function read_entry(value, option)
   end
   log.log_error(
     EXTENSION_NAME,
-    "'" .. option .. "' was read as Markdown and cannot be passed to Typst unchanged. "
-    .. 'Put the code in a .typ file, or wrap each line in backticks.'
+    label .. ' was read as Markdown and cannot be passed to Typst unchanged: '
+    .. pandoc.utils.stringify(value)
+    .. '. Put the code in a .typ file, or wrap each line in backticks.'
   )
   return nil
 end
@@ -138,9 +139,11 @@ function M.read_meta(value, option)
   if value == nil then
     return entries
   end
-  local items = pandoc.utils.type(value) == 'List' and value or { value }
-  for _, item in ipairs(items) do
-    local text = read_entry(item, option)
+  local is_list = pandoc.utils.type(value) == 'List'
+  local items = is_list and value or { value }
+  for index, item in ipairs(items) do
+    local label = "'" .. option .. "'" .. (is_list and ' (item ' .. index .. ')' or '')
+    local text = read_entry(item, label)
     if text then
       entries[#entries + 1] = text
     end
