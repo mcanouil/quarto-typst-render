@@ -1,1 +1,0 @@
-!./assets/typst-render/_jats-default/typst-block-1.png!
