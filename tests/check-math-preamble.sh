@@ -93,6 +93,15 @@ if render _math-bad html; then
 		report "_math-bad: expected one error for the failing equation, found ${failures}."
 	fi
 	grep -qF 'Compilation failed for equation: $ a = broken(2) \\ b = broken(3) $' _math-bad.html.log || report "_math-bad: the error does not show the whole multi-line equation."
+	grep -qF 'the math-preamble is put before every equation' _math-bad.html.log || report "_math-bad: the error does not mention the math-preamble."
+fi
+
+# Word output leaves equations to Quarto, so the preamble is never read.
+rm -f _math-docx.docx
+if quarto render _math-docx.qmd --to docx >_math-docx.docx.log 2>&1; then
+	absent 'Could not read preamble file' _math-docx.docx.log "_math-docx: the math-preamble was read for an output that ignores it."
+else
+	report "_math-docx: the docx render failed."
 fi
 
 if [ "${fail}" -eq 0 ]; then

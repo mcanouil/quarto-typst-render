@@ -3,4 +3,6 @@ project:
   render:
     - _enabled-fixture.qmd
     - _disabled-fixture.qmd
+    # Quarto loads the project's _extensions/ for a file in a subfolder only
+    # when the file is in this list.
     - sub/_math-import.qmd

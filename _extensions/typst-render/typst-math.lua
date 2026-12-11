@@ -145,7 +145,11 @@ local function compile_math_html(source, equation)
     -- holds only the exit code.
     local ok = pcall(pandoc.pipe, bin, args, source)
     if not ok then
-      log.log_error(EXTENSION_NAME, 'Compilation failed for equation: ' .. equation:gsub('%s*\n%s*', ' '))
+      local message = 'Compilation failed for equation: ' .. equation:gsub('%s*\n%s*', ' ')
+      if math_preamble then
+        message = message .. ' (the math-preamble is put before every equation, so it may be the cause)'
+      end
+      log.log_error(EXTENSION_NAME, message)
       html_cache[source] = false
       return nil
     end
@@ -277,18 +281,6 @@ local function configure(meta)
     package_path = pandoc.utils.stringify(ext_config['package-path'])
   end
   compile_root = typst_cli.resolve_root(ext_config['root'] and pandoc.utils.stringify(ext_config['root']))
-  local resolved = preamble.resolve(preamble.read_meta(ext_config['math-preamble'], 'math-preamble'))
-  if resolved then
-    -- A blank line inside inline content starts a paragraph, and a line break
-    -- right after `#[` renders as a space, so blank lines collapse and both
-    -- ends are trimmed.
-    local trimmed = resolved:gsub('\n%s*\n+', '\n'):gsub('^%s+', ''):gsub('%s+$', '')
-    math_preamble = trimmed ~= '' and trimmed or nil
-  end
-  if math_preamble then
-    import_digest = pandoc.utils.sha1(imports.collect(math_preamble, compile_root, compile_root, {}))
-  end
-
   -- Only HTML output that can run Typst HTML export gets the MathML takeover;
   -- on an older Typst, leave Quarto's renderer in place. Typst output always
   -- passes through (no Typst CLI needed).
@@ -300,6 +292,22 @@ local function configure(meta)
     else
       log.log_warning(EXTENSION_NAME, '\'math: typst\' requires Typst >= 0.15 for HTML output.')
     end
+  end
+
+  if not (typst_mode or html_mode) then
+    return meta
+  end
+
+  local resolved = preamble.resolve(preamble.read_meta(ext_config['math-preamble'], 'math-preamble'))
+  if resolved then
+    -- A blank line inside inline content starts a paragraph, and a line break
+    -- right after `#[` renders as a space, so blank lines collapse and both
+    -- ends are trimmed.
+    local trimmed = resolved:gsub('\n%s*\n+', '\n'):gsub('^%s+', ''):gsub('%s+$', '')
+    math_preamble = trimmed ~= '' and trimmed or nil
+  end
+  if math_preamble and html_mode then
+    import_digest = pandoc.utils.sha1(imports.collect(math_preamble, compile_root, compile_root, {}))
   end
 
   return meta
