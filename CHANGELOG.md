@@ -5,7 +5,7 @@
 - fix: Stop showing the Typst source as a caption under each page of a `layout-ncol` block in LaTeX. Compiled images now keep their alt text in LaTeX. (#137)
 - fix: When `typst-render.lua` runs at `pre-ast`, skip the blocks that conditional content hides for the output format, and leave `img-fluid` off a figure div. (#137)
 - fix: Keep the alt text of compiled images in reStructuredText, JATS, DocBook, AsciiDoc, Textile and the other formats that read it from the image description.
-- fix: Pass a front matter `preamble` to Typst unchanged, or report an error when Markdown has changed it.
+- fix: Pass a front matter `preamble` to Typst unchanged, or report an error when Markdown has changed it. (#141)
 
 ## 0.23.0 (2026-12-02)
 
