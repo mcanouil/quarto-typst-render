@@ -18,18 +18,10 @@ local log = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/loggin
 local paths = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/paths.lua'):gsub('%.lua$', ''))
 local typst_cli = require(quarto.utils.resolve_path('_modules/typst-cli.lua'):gsub('%.lua$', ''))
 
---- Contents of preamble files read during this render pass, keyed by path.
-local read_cache = {}
-
 --- Characters that Pandoc's `smart` extension or escape handling put in place
 --- of what was typed: right single quote, en dash, em dash, ellipsis, and
 --- no-break space.
 local LOSSY_CHARACTERS = { '\u{2019}', '\u{2013}', '\u{2014}', '\u{2026}', '\u{00A0}' }
-
---- Clear the file cache. Each filter calls this in its Meta pass.
-function M.reset()
-  read_cache = {}
-end
 
 --- Whether a list of inlines holds only `Str` and `Space` elements.
 --- @param inlines pandoc.Inlines
@@ -60,6 +52,9 @@ end
 --- @param inlines pandoc.Inlines
 --- @return string|nil Joined text, or nil when the inlines have another shape
 local function join_code_run(inlines)
+  if #inlines % 2 == 0 then
+    return nil
+  end
   local lines = {}
   for index, inline in ipairs(inlines) do
     if index % 2 == 1 then
@@ -70,9 +65,6 @@ local function join_code_run(inlines)
     elseif inline.t ~= 'SoftBreak' then
       return nil
     end
-  end
-  if #inlines % 2 == 0 then
-    return nil
   end
   return table.concat(lines, '\n')
 end
@@ -101,9 +93,6 @@ local function entry_inlines(value)
     end
     return inlines
   end
-  if value_type == 'string' then
-    return pandoc.Inlines({ pandoc.Str(value) })
-  end
   return nil
 end
 
@@ -112,20 +101,24 @@ end
 --- @param option string Option name, for the error message
 --- @return string|nil Verbatim text, or nil when it is empty or rejected
 local function read_entry(value, option)
+  if type(value) == 'string' then
+    return value ~= '' and value or nil
+  end
   local inlines = entry_inlines(value)
   if inlines and #inlines == 0 then
     return nil
   end
+  local text = nil
   if inlines and is_plain_words(inlines) then
-    local text = pandoc.utils.stringify(inlines)
-    if not has_lossy_character(text) then
-      return text
+    text = pandoc.utils.stringify(inlines)
+    if has_lossy_character(text) then
+      text = nil
     end
   elseif inlines then
-    local text = join_code_run(inlines)
-    if text then
-      return text
-    end
+    text = join_code_run(inlines)
+  end
+  if text then
+    return text
   end
   log.log_error(
     EXTENSION_NAME,
@@ -167,12 +160,7 @@ local function resolve_entry(value)
   if not value:match('%.typ$') then
     return value
   end
-  local file_path = paths.resolve_project_path(value)
-  local content = read_cache[file_path]
-  if content == nil then
-    content = typst_cli.read_file(file_path)
-    read_cache[file_path] = content or false
-  end
+  local content = typst_cli.read_file_cached(paths.resolve_project_path(value))
   if content then
     return content
   end

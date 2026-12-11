@@ -178,9 +178,6 @@ local used_cache_files = {}
 --- Set of image format extensions produced during this render (for cleanup)
 local used_cache_formats = {}
 
---- Cache of file contents read during this render pass (keyed by absolute path)
-local read_file_cache = {}
-
 --- Document-wide `typst_define()` payload, accumulated by the collect pass.
 --- Maps name -> raw value (Lua representation of the JSON-decoded payload).
 local typst_define_dict = {}
@@ -670,13 +667,7 @@ local function collect_import_content(source, root, base_dir, visited)
     local abs_path = resolve_import_path(ref, root, base_dir)
     if not visited[abs_path] then
       visited[abs_path] = true
-      local content = read_file_cache[abs_path]
-      if content == nil then
-        content = read_file(abs_path)
-        read_file_cache[abs_path] = content or false
-      elseif content == false then
-        content = nil
-      end
+      local content = typst_cli.read_file_cached(abs_path)
       if content then
         parts[#parts + 1] = ref .. '\0' .. content
         local sub = collect_import_content(content, root, pandoc.path.directory(abs_path), visited)
@@ -1740,8 +1731,7 @@ end
 --- @return pandoc.Meta
 local function get_configuration(meta)
   register_custom_crossref_types(meta)
-  read_file_cache = {}
-  preamble_mod.reset()
+  typst_cli.reset_read_cache()
   -- Quarto gives each document its own Lua state, so nothing built here reaches
   -- the next document of a project render and no brand binding can leak into
   -- it. The resets are kept because they cost nothing and the lifetime is

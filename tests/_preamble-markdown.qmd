@@ -11,6 +11,4 @@ extensions:
       #let conj(z) = $macron(z)$
 ---
 
-```{typst}
-$conj(z)$
-```
+The preamble is rejected before any block compiles.

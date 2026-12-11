@@ -118,6 +118,27 @@ function M.read_file(path)
   return content
 end
 
+--- Contents of files read during this render pass, keyed by path; `false`
+--- marks a file that could not be read.
+local read_cache = {}
+
+--- Read a file's full contents once per render pass.
+--- @param path string File path
+--- @return string|nil File contents, or nil when the file cannot be opened
+function M.read_file_cached(path)
+  local content = read_cache[path]
+  if content == nil then
+    content = M.read_file(path)
+    read_cache[path] = content or false
+  end
+  return content or nil
+end
+
+--- Clear the file cache. Each filter calls this in its Meta pass.
+function M.reset_read_cache()
+  read_cache = {}
+end
+
 --- Inject the MathML/layout CSS that Typst HTML export emits in its document
 --- head, at most once per document.
 --- @param html string Full Typst HTML document

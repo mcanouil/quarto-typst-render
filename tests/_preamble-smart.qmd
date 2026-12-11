@@ -9,6 +9,4 @@ extensions:
     preamble: "#let a' = 1"
 ---
 
-```{typst}
-#a
-```
+The preamble is rejected before any block compiles.
