@@ -203,4 +203,11 @@ function M.resolve_to_absolute(path)
   return path
 end
 
+--- Resolve the Typst compilation root, as blocks and equations both use it.
+--- @param root string|nil The `root` option; the document directory when nil
+--- @return string Normalised absolute path
+function M.resolve_root(root)
+  return pandoc.path.normalize(M.resolve_to_absolute(root or '.'))
+end
+
 return M

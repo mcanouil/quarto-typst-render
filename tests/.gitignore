@@ -17,12 +17,8 @@
 /_preamble-*.html
 /_preamble-*_files/
 /*.log
-/_math-*.html
-/_math-*.typ
-/_math-*.pdf
-/_math-*_files/
-/sub/_math-*.html
-/sub/_math-*.typ
-/sub/_math-*.pdf
-/sub/_math-*_files/
+_math-*.html
+_math-*.typ
+_math-*.pdf
+_math-*_files/
 /sub/*.log

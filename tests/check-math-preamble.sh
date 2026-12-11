@@ -18,23 +18,24 @@ render() {
 	local path="$1" format="$2"
 	local stem="${path##*/}"
 	rm -rf "${path}.html" "${path}.typ" "${path}.pdf" "${path}_files" "${path}.${format}.log" ".quarto/typst-render/${stem}"
-	quarto render "${path}.qmd" --to "${format}" -M keep-typ:true >"${path}.${format}.log" 2>&1
+	if ! quarto render "${path}.qmd" --to "${format}" -M keep-typ:true >"${path}.${format}.log" 2>&1; then
+		report "${path}: the ${format} render failed."
+		return 1
+	fi
 }
 
-no_unknown_variable() {
-	if grep -q 'unknown variable' "$1"; then
-		report "$1: an equation uses a name the preamble does not define."
+# Report when a fixed string is found in a file.
+# Arguments: string, file, message.
+absent() {
+	if grep -qF -- "$1" "$2"; then
+		report "$3"
 	fi
 }
 
 if render _math-preamble html; then
 	grep -q '<math' _math-preamble.html || report "_math-preamble: the page has no MathML."
-	if grep -q 'class="math inline"' _math-preamble.html; then
-		report "_math-preamble: an equation fell back to Quarto's renderer."
-	fi
-	no_unknown_variable _math-preamble.html.log
-else
-	report "_math-preamble: the HTML render failed."
+	absent 'class="math inline"' _math-preamble.html "_math-preamble: an equation fell back to Quarto's renderer."
+	absent 'unknown variable' _math-preamble.html.log "_math-preamble: an equation uses a name the preamble does not define."
 fi
 
 if render _math-preamble typst; then
@@ -42,37 +43,18 @@ if render _math-preamble typst; then
 	grep -qF '#math.equation(block: true' _math-preamble.typ || report "_math-preamble: the display equation is not numbered."
 	grep -qF '$conj(w)$] ])<eq-c>' _math-preamble.typ || report "_math-preamble: the labelled equation lost its label."
 	[ -f _math-preamble.pdf ] || report "_math-preamble: no PDF."
-else
-	report "_math-preamble: the Typst render failed."
 fi
 
 if render _math-block-preamble typst; then
 	grep -qF 'Inline $x^2$ here.' _math-block-preamble.typ || report "_math-block-preamble: the inline equation changed."
-	if grep -qF '#[#set page' _math-block-preamble.typ; then
-		report "_math-block-preamble: the block preamble reached an equation."
-	fi
+	absent '#[' _math-block-preamble.typ "_math-block-preamble: an equation is scoped without a math-preamble."
 	[ -f _math-block-preamble.pdf ] || report "_math-block-preamble: no PDF."
-else
-	report "_math-block-preamble: the Typst render failed."
-fi
-
-if render _math-none typst; then
-	grep -qF 'Inline $x^2$ here.' _math-none.typ || report "_math-none: the inline equation changed."
-	if grep -qF '#[' _math-none.typ; then
-		report "_math-none: an equation is scoped without a preamble."
-	fi
-else
-	report "_math-none: the Typst render failed."
 fi
 
 if render sub/_math-import html; then
 	grep -q '<math' sub/_math-import.html || report "sub/_math-import: the page has no MathML."
-	no_unknown_variable sub/_math-import.html.log
-	if grep -q 'file not found' sub/_math-import.html.log; then
-		report "sub/_math-import: an import resolved outside the document directory."
-	fi
-else
-	report "sub/_math-import: the HTML render failed."
+	absent 'unknown variable' sub/_math-import.html.log "sub/_math-import: an equation uses a name the preamble does not define."
+	absent 'file not found' sub/_math-import.html.log "sub/_math-import: an import resolved outside the document directory."
 fi
 
 # A second render, with the cache kept, sees a change in an imported file.
@@ -95,8 +77,6 @@ if render sub/_math-import typst; then
 		report "sub/_math-import: a blank line breaks the paragraph around the equation."
 	fi
 	grep -qF '$dbl(y)$] after.' sub/_math-import.typ || report "sub/_math-import: the equation is not closed inside the paragraph."
-else
-	report "sub/_math-import: the Typst render failed."
 fi
 
 if render _math-bad html; then
@@ -104,8 +84,6 @@ if render _math-bad html; then
 	if [ "${failures}" -ne 1 ]; then
 		report "_math-bad: expected one error for the failing equation, found ${failures}."
 	fi
-else
-	report "_math-bad: the HTML render failed."
 fi
 
 if [ "${fail}" -eq 0 ]; then

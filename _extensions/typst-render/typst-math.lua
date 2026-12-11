@@ -44,9 +44,9 @@ local package_path = nil
 --- Typst code put before every equation, from the `math-preamble` option.
 local math_preamble = nil
 
---- Content of the local files that `math-preamble` imports, part of the disk
+--- Digest of the local files that `math-preamble` imports, part of the disk
 --- cache key so that an edit to one of them recompiles the equations.
-local import_content = ''
+local import_digest = ''
 
 --- Compilation root for HTML equations: the `root` option, else the document
 --- directory, as for blocks, so relative imports resolve the same way.
@@ -122,7 +122,7 @@ local function compile_math_html(source)
   if not abs_cache then
     return nil
   end
-  local hash = pandoc.utils.sha1(source .. '\0' .. import_content):sub(1, 12)
+  local hash = pandoc.utils.sha1(source .. '\0' .. import_digest):sub(1, 12)
   local abs_output = pandoc.path.join({ abs_cache, 'typst-math-' .. hash .. '.html' })
 
   local html = typst_cli.read_file(abs_output)
@@ -216,11 +216,8 @@ local function process_math(m)
     if not math_preamble then
       return pandoc.RawInline('typst', equation)
     end
-    -- Scoped so that `#let` and `#set` stay inside the equation. A blank line
-    -- inside inline content starts a paragraph, and a `.typ` preamble ends
-    -- with a newline, so runs of newlines collapse to one.
-    local scoped = with_preamble(equation):gsub('\n%s*\n+', '\n')
-    return pandoc.RawInline('typst', '#[' .. scoped .. ']')
+    -- Scoped so that `#let` and `#set` stay inside the equation.
+    return pandoc.RawInline('typst', '#[' .. math_preamble .. '\n' .. equation .. ']')
   end
 
   if html_mode then
@@ -244,7 +241,7 @@ local function configure(meta)
   css_injected = false
   html_cache = {}
   math_preamble = nil
-  import_content = ''
+  import_digest = ''
   compile_root = '.'
   typst_cli.reset_read_cache()
   typst_cli.reset_head_injection()
@@ -276,11 +273,13 @@ local function configure(meta)
   if ext_config['package-path'] ~= nil then
     package_path = pandoc.utils.stringify(ext_config['package-path'])
   end
-  local root = ext_config['root'] and pandoc.utils.stringify(ext_config['root']) or '.'
-  compile_root = pandoc.path.normalize(typst_cli.resolve_to_absolute(root))
-  math_preamble = preamble.resolve(preamble.read_meta(ext_config['math-preamble'], 'math-preamble'))
-  if math_preamble then
-    import_content = imports.collect(math_preamble, compile_root, compile_root, {})
+  compile_root = typst_cli.resolve_root(ext_config['root'] and pandoc.utils.stringify(ext_config['root']))
+  local resolved = preamble.resolve(preamble.read_meta(ext_config['math-preamble'], 'math-preamble'))
+  if resolved then
+    -- A blank line inside inline content starts a paragraph, and a `.typ`
+    -- preamble ends with a newline, so the scoped Typst output needs both gone.
+    math_preamble = resolved:gsub('\n%s*\n+', '\n'):gsub('%s+$', '')
+    import_digest = pandoc.utils.sha1(imports.collect(math_preamble, compile_root, compile_root, {}))
   end
 
   -- Only HTML output that can run Typst HTML export gets the MathML takeover;
