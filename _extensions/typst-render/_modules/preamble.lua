@@ -78,7 +78,9 @@ local function join_code_run(inlines)
 end
 
 --- Turn one metadata entry into the inlines it holds.
---- A `Blocks` value is accepted when it holds one `Para` or `Plain`.
+--- A `Blocks` value is accepted when it holds only `Para` and `Plain` blocks;
+--- a `SoftBreak` joins consecutive blocks, so lines of code separated by a
+--- blank line read as one run.
 --- @param value any Metadata value
 --- @return pandoc.Inlines|nil Inlines, or nil when the value has another shape
 local function entry_inlines(value)
@@ -87,10 +89,17 @@ local function entry_inlines(value)
     return value
   end
   if value_type == 'Blocks' then
-    if #value == 1 and (value[1].t == 'Para' or value[1].t == 'Plain') then
-      return value[1].content
+    local inlines = pandoc.Inlines({})
+    for index, block in ipairs(value) do
+      if block.t ~= 'Para' and block.t ~= 'Plain' then
+        return nil
+      end
+      if index > 1 then
+        inlines:insert(pandoc.SoftBreak())
+      end
+      inlines:extend(block.content)
     end
-    return nil
+    return inlines
   end
   if value_type == 'string' then
     return pandoc.Inlines({ pandoc.Str(value) })

@@ -31,7 +31,7 @@ expect_block() {
 	fi
 }
 
-for stem in _preamble-backticks _preamble-plain; do
+for stem in _preamble-backticks _preamble-blank _preamble-plain; do
 	if ! render "${stem}"; then
 		report "${stem}: the render failed."
 		continue
