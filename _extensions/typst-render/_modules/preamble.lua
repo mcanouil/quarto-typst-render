@@ -19,9 +19,12 @@ local paths = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/path
 local typst_cli = require(quarto.utils.resolve_path('_modules/typst-cli.lua'):gsub('%.lua$', ''))
 
 --- Characters that Pandoc's `smart` extension or escape handling put in place
---- of what was typed: right single quote, en dash, em dash, ellipsis, and
---- no-break space.
-local LOSSY_CHARACTERS = { '\u{2019}', '\u{2013}', '\u{2014}', '\u{2026}', '\u{00A0}' }
+--- of what was typed: curly single and double quotes, en dash, em dash,
+--- ellipsis, and no-break space.
+local LOSSY_CHARACTERS = {
+  '\u{2018}', '\u{2019}', '\u{201C}', '\u{201D}',
+  '\u{2013}', '\u{2014}', '\u{2026}', '\u{00A0}',
+}
 
 --- Whether a list of inlines holds only `Str` and `Space` elements.
 --- @param inlines pandoc.Inlines

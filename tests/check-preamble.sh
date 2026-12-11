@@ -42,7 +42,7 @@ for stem in _preamble-backticks _preamble-blank _preamble-plain; do
 	fi
 done
 
-for stem in _preamble-markdown _preamble-smart; do
+for stem in _preamble-markdown _preamble-smart _preamble-quote; do
 	render "${stem}" || true
 	if ! grep -qF "${rejected}" "${stem}.log"; then
 		report "${stem}: a preamble changed by Markdown was not reported."
