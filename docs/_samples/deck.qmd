@@ -1,0 +1,51 @@
+---
+title: "Typst figures on a slide"
+subtitle: "One compiled figure, in a Reveal.js deck"
+engine: markdown
+format:
+  revealjs:
+    output-file: deck
+    embed-resources: true
+    view-distance: 10
+extensions:
+  typst-render:
+    format: svg
+---
+
+## Source and figure side by side {#side-by-side}
+
+```{typst}
+//| echo: true
+//| output-location: column
+#let tint(c) = c.lighten(60%)
+#stack(dir: ltr, spacing: 1em,
+  circle(radius: 3cm, fill: tint(blue)),
+  rect(width: 6cm, height: 6cm, fill: tint(orange)))
+```
+
+## Any Typst figure {#chart}
+
+```{typst}
+//| width: 18cm
+#set text(size: 14pt)
+#let bars = (("PDF", 60%), ("Word", 80%), ("Slides", 100%))
+#for (name, share) in bars [
+  #grid(
+    columns: (3cm, 1fr),
+    align: horizon,
+    name,
+    rect(width: share, height: 0.8cm, fill: teal.lighten(40%)),
+  )
+  #v(0.2cm)
+]
+```
+
+## Stepping through the source {#line-steps}
+
+```{typst}
+//| echo: true
+//| code-line-numbers: "2-3"
+#set text(size: 14pt)
+#let shape(fill) = circle(radius: 1cm, fill: fill)
+#stack(dir: ltr, spacing: 1em, shape(blue), shape(orange))
+```

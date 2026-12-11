@@ -1,0 +1,59 @@
+---
+title: "Typst figures in a report"
+subtitle: "The same blocks, as images in each format"
+engine: markdown
+format:
+  pdf:
+    output-file: report-pdf
+    geometry:
+      - margin=2cm
+    fontsize: 10pt
+  docx:
+    output-file: report-docx
+---
+
+## A block becomes an image
+
+A Typst block is compiled to an image, so the figure reaches PDF and Word as it does HTML.
+
+```{typst}
+//| label: fig-shapes
+//| cap: "A circle and a square, drawn in Typst."
+//| alt: "A blue circle beside an orange square."
+//| format: png
+#set text(size: 12pt)
+#stack(
+  dir: ltr,
+  spacing: 1em,
+  circle(radius: 1cm, fill: blue.lighten(60%)),
+  rect(width: 2cm, height: 2cm, fill: orange.lighten(60%)),
+)
+```
+
+See @fig-shapes for the figure.
+
+## An equation and a table
+
+```{typst}
+//| format: png
+//| width: 9cm
+#set text(size: 12pt)
+$ sum_(k=1)^n k = (n (n + 1)) / 2 $
+```
+
+```{typst}
+//| format: png
+//| width: 9cm
+#set text(size: 11pt)
+#table(
+  columns: 3,
+  fill: (_, y) => if y == 0 { luma(230) },
+  [*Format*], [*Image*], [*Reason*],
+  [PDF], [PNG], [Drawn by Typst],
+  [Word], [PNG], [Drawn by Typst],
+)
+```
+
+## Inline expressions
+
+A red word `{typst} #text(red)[hello]` sits inside a sentence, at the size of the text around it.
