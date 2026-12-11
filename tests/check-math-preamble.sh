@@ -53,6 +53,7 @@ fi
 
 if render _math-blank typst; then
 	grep -qF 'Inline #[#let k = 1' _math-blank.typ || report "_math-blank: the preamble does not start right after the scope opens."
+	grep -qx '#let j = 2' <<<"$(grep -A1 -F 'Inline #[#let k = 1' _math-blank.typ)" || report "_math-blank: a blank line in the preamble was kept, so it splits the paragraph."
 fi
 
 if render _math-empty typst; then

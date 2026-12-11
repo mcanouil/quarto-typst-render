@@ -10,4 +10,4 @@ extensions:
     math-preamble: blank-preamble.typ
 ---
 
-Inline $k + 1$ here.
+Inline $k + j$ here.
