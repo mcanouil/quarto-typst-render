@@ -30,6 +30,16 @@ for stage in default pre-ast; do
 	fi
 done
 
+for fixture in default name-pin; do
+	quarto render "_jats-${fixture}.qmd" --to jats >/dev/null 2>&1
+done
+if ! grep -q '<alt-text>#set page' _jats-default.xml; then
+	report "default: JATS images have no alt text."
+fi
+if grep -q '#set page' <<<"$(grep -A1 '<caption>' _jats-name-pin.xml || true)"; then
+	report "name pin: JATS shows the Typst source as a caption."
+fi
+
 for extension in html typ tex; do
 	default_names="$(block_names "_stage-default.${extension}")"
 	pre_ast_names="$(block_names "_stage-pre-ast.${extension}")"

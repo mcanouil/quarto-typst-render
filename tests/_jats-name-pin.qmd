@@ -1,0 +1,13 @@
+---
+title: "JATS fixture, pinned by name at pre-ast"
+engine: markdown
+filters:
+  - at: pre-ast
+    path: typst-render
+---
+
+```{typst}
+//| format: png
+#set page(width: 4cm, height: 3cm)
+Plain
+```

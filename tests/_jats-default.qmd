@@ -1,0 +1,12 @@
+---
+title: "JATS fixture, default"
+engine: markdown
+filters:
+  - typst-render
+---
+
+```{typst}
+//| format: png
+#set page(width: 4cm, height: 3cm)
+Plain
+```

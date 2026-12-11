@@ -33,7 +33,7 @@ filters:
 
 Two other forms break part of the output:
 
-- If you pin the extension by name (`path: typst-render`), Quarto moves both filters to `pre-ast`. Then `@eq-` cross-references fail with `Unable to resolve crossref`.
+- If you pin the extension by name (`path: typst-render`), Quarto moves both filters to `pre-ast`. Then `@eq-` cross-references fail with `Unable to resolve crossref`, and the compiled images have no alt text in reStructuredText, JATS and DocBook.
 - If you list only `typst-render.lua`, `math: typst` has no effect. The equations are read as LaTeX. The compiled images also have no alt text in reStructuredText, JATS and DocBook.
 
 At `pre-ast`, the output changes in these places:
