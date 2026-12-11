@@ -1,0 +1,13 @@
+---
+title: "Maths preamble fixture"
+engine: markdown
+format: html
+filters:
+  - typst-render
+extensions:
+  typst-render:
+    math: typst
+    math-preamble: blank-preamble.typ
+---
+
+Inline $k + j$ here.

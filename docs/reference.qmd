@@ -164,6 +164,7 @@ Set under `extensions.typst-render`.
 | `enabled` | `true` | Set to `false` to leave the page unchanged. Global only. |
 | `format` | auto | `png`, `svg`, `pdf`, or `html`. `html` gives semantic markup with MathML maths, needs Typst 0.15, and falls back to SVG. |
 | `math` | | Set to `typst` to render every equation in the document as Typst maths rather than LaTeX. Quarto numbering and cross-references keep working. |
+| `math-preamble` | | Typst code, or paths to `.typ` files, put before every equation when `math` is `typst`. Read like `preamble`. Keep `#set page` out of it. Global only. |
 | `dpi` | `144` | Pixels per inch, for PNG. |
 | `width`, `height` | `auto` | Page size for compilation. Ignored with `output: asis`. |
 | `margin` | `0.5em` | Page margin, or block inset with `output: asis`. |
@@ -207,7 +208,7 @@ Written as `//| key: value` at the top of a block.
 : Options accepted on a block. {.striped .hover tbl-colwidths="[24,10,66]"}
 
 The two tables are one set of options read at two levels.
-Everything in the first can be set on a block, apart from `enabled`, `math`, `root`, `font-path`, `package-path`, and `cache-refresh`, which are global only.
+Everything in the first can be set on a block, apart from `enabled`, `math`, `math-preamble`, `root`, `font-path`, `package-path`, and `cache-refresh`, which are global only.
 A `cache-refresh` written on a block is dropped, with a warning.
 Everything in the second can be set globally as a default for every block, apart from `file`, `output-filename`, `label`, `cap`, and `alt`, which belong to a block alone.
 

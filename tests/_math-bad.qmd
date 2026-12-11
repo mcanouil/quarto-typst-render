@@ -1,0 +1,18 @@
+---
+title: "Maths preamble fixture"
+engine: markdown
+format: html
+filters:
+  - typst-render
+extensions:
+  typst-render:
+    math: typst
+    math-preamble: '`#let broken(x) = $x`'
+---
+
+One $broken(1)$ and two $broken(1)$.
+
+$$
+a = broken(2) \\
+b = broken(3)
+$$

@@ -17,6 +17,15 @@ options:
     type: string
     enum: [typst]
     description: "Global only. Set to 'typst' to render every document equation ($...$ and $$...$$) as Typst math syntax (not LaTeX). For HTML output the maths become native MathML (requires Typst >= 0.15); for Typst output the maths pass through unchanged. Quarto equation numbering and cross-references keep working."
+  math-preamble:
+    type: [string, array]
+    default: ""
+    description: "Global only. Typst code or path(s) to .typ file(s) put before every equation when 'math: typst' is set. Read like 'preamble'. Keep '#set page' out of it."
+    items:
+      type: string
+    completion:
+      type: file
+      extensions: [.typ]
   dpi:
     type: integer
     default: 144

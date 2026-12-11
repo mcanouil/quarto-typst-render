@@ -4,7 +4,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 rsync -a --delete ../_extensions/ _extensions/
-quarto render . >/dev/null
+quarto render _enabled-fixture.qmd >/dev/null
+quarto render _disabled-fixture.qmd >/dev/null
 
 fail=0
 for marker in 'assets/typst-render/_enabled-fixture/typst-inline-1' 'assets/typst-render/_enabled-fixture/typst-block-1' '<math>'; do

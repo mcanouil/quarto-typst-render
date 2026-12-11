@@ -1,0 +1,13 @@
+---
+title: "Maths preamble fixture"
+engine: markdown
+format: html
+filters:
+  - typst-render
+extensions:
+  typst-render:
+    math: typst
+    math-preamble: missing-preamble.typ
+---
+
+Inline $x^2$ here.
