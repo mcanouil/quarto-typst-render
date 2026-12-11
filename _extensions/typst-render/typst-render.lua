@@ -17,6 +17,7 @@ local log = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/loggin
 local paths = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/paths.lua'):gsub('%.lua$', ''))
 local meta_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/metadata.lua'):gsub('%.lua$', ''))
 local typst_cli = require(quarto.utils.resolve_path('_modules/typst-cli.lua'):gsub('%.lua$', ''))
+local preamble_mod = require(quarto.utils.resolve_path('_modules/preamble.lua'):gsub('%.lua$', ''))
 local code_cell = require(quarto.utils.resolve_path('_modules/code-cell.lua'):gsub('%.lua$', ''))
 local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.lua'):gsub('%.lua$', ''))
 local check = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/schema-check.lua'):gsub('%.lua$', ''))
@@ -176,9 +177,6 @@ local used_cache_files = {}
 
 --- Set of image format extensions produced during this render (for cleanup)
 local used_cache_formats = {}
-
---- Cache of file contents read during this render pass (keyed by absolute path)
-local read_file_cache = {}
 
 --- Document-wide `typst_define()` payload, accumulated by the collect pass.
 --- Maps name -> raw value (Lua representation of the JSON-decoded payload).
@@ -669,13 +667,7 @@ local function collect_import_content(source, root, base_dir, visited)
     local abs_path = resolve_import_path(ref, root, base_dir)
     if not visited[abs_path] then
       visited[abs_path] = true
-      local content = read_file_cache[abs_path]
-      if content == nil then
-        content = read_file(abs_path)
-        read_file_cache[abs_path] = content or false
-      elseif content == false then
-        content = nil
-      end
+      local content = typst_cli.read_file_cached(abs_path)
       if content then
         parts[#parts + 1] = ref .. '\0' .. content
         local sub = collect_import_content(content, root, pandoc.path.directory(abs_path), visited)
@@ -750,61 +742,6 @@ function get_image_format_for_output()
   else
     return 'png'
   end
-end
-
---- Resolve a single preamble entry to Typst code.
---- If the value ends with `.typ`, it is treated as a file path and its contents
---- are read; otherwise the value is used as inline Typst code.
---- @param value string Inline Typst code or path to a `.typ` file
---- @return string|nil Resolved Typst code, or nil on read failure
-local function resolve_preamble_entry(value)
-  if not value or value == '' then
-    return nil
-  end
-  if value:match('%.typ$') then
-    -- Every block and every inline expression resolves the preamble, so the
-    -- file is read once per document through the shared cache rather than once
-    -- per unit. It is cleared for each document during the Meta pass.
-    local file_path = paths.resolve_project_path(value)
-    local content = read_file_cache[file_path]
-    if content == nil then
-      content = read_file(file_path)
-      read_file_cache[file_path] = content or false
-    end
-    if content then
-      return content
-    end
-    log.log_error(EXTENSION_NAME, 'Could not read preamble file: ' .. value)
-    return nil
-  end
-  return value
-end
-
---- Resolve a preamble option to Typst code.
---- Accepts a string, a list of strings, or nil.
---- Each entry is resolved individually via resolve_preamble_entry.
---- @param value string|table|nil Preamble option value
---- @return string|nil Concatenated Typst code, or nil if empty
-local function resolve_preamble(value)
-  if not value then
-    return nil
-  end
-  if type(value) == 'string' then
-    return resolve_preamble_entry(value)
-  end
-  if type(value) == 'table' then
-    local parts = {}
-    for _, entry in ipairs(value) do
-      local resolved = resolve_preamble_entry(entry)
-      if resolved then
-        parts[#parts + 1] = resolved
-      end
-    end
-    if #parts > 0 then
-      return table.concat(parts, '\n')
-    end
-  end
-  return nil
 end
 
 --- Parse a comma-separated string of key=value pairs into a table.
@@ -1012,7 +949,7 @@ local function build_typst_source(code, opts, include_page)
   if opts.foreground then
     parts[#parts + 1] = '#set text(fill: ' .. opts.foreground .. ')'
   end
-  local preamble = resolve_preamble(opts.preamble)
+  local preamble = preamble_mod.resolve(opts.preamble)
   if preamble then
     parts[#parts + 1] = preamble
   end
@@ -1124,31 +1061,6 @@ local function copy_file(src, dst)
   return true
 end
 
---- Resolve a path to absolute, accounting for document directory.
---- Leading '/' paths are resolved relative to the project root.
---- Other paths are resolved relative to the document directory.
---- @param path string The path to resolve
---- @return string Absolute path
-local function resolve_to_absolute(path)
-  -- Leading '/' means project root
-  if path:sub(1, 1) == '/' then
-    return paths.resolve_project_path(path)
-  end
-  -- Relative path: resolve against the document's directory
-  local input_file = quarto.doc.input_file
-  if input_file and input_file ~= '' then
-    local doc_dir = pandoc.path.directory(input_file)
-    if doc_dir and doc_dir ~= '' and doc_dir ~= '.' then
-      return pandoc.path.join({ quarto.project.directory, doc_dir, path })
-    end
-  end
-  -- Document is at project root
-  if quarto.project.directory then
-    return pandoc.path.join({ quarto.project.directory, path })
-  end
-  return path
-end
-
 --- Resolve the output path for saving compiled images.
 --- @param global_dir string|nil Global output-directory value
 --- @param block_dir string|nil Per-block output-directory value
@@ -1169,7 +1081,7 @@ local function resolve_output_path(global_dir, block_dir, block_filename, label,
 
   -- If filename starts with '/', it is a project-root path; ignore directory
   if filename:sub(1, 1) == '/' then
-    return resolve_to_absolute(filename)
+    return typst_cli.resolve_to_absolute(filename)
   end
 
   -- Determine the directory (per-block overrides global)
@@ -1177,7 +1089,7 @@ local function resolve_output_path(global_dir, block_dir, block_filename, label,
   if not dir or dir == '' then
     -- No directory and filename was explicitly set (not auto-generated)
     if block_filename and block_filename ~= '' then
-      return resolve_to_absolute(filename)
+      return typst_cli.resolve_to_absolute(filename)
     end
     return nil
   end
@@ -1190,7 +1102,7 @@ local function resolve_output_path(global_dir, block_dir, block_filename, label,
       and pandoc.path.join({ dir, typst_cli.doc_stem(), filename })
       or pandoc.path.join({ dir, filename })
 
-  return resolve_to_absolute(joined)
+  return typst_cli.resolve_to_absolute(joined)
 end
 
 --- Compute a document-relative path from an absolute path.
@@ -1385,8 +1297,8 @@ local function compile_typst(source, opts, img_format)
 
   -- Resolve root early: needed for import scanning before cache key is built.
   -- Defaults to the document's directory; a relative root resolves against it,
-  -- a leading '/' means the project root (see resolve_to_absolute).
-  local resolved_root = pandoc.path.normalize(resolve_to_absolute(global_config.root or '.'))
+  -- a leading '/' means the project root (see typst_cli.resolve_to_absolute).
+  local resolved_root = pandoc.path.normalize(typst_cli.resolve_to_absolute(global_config.root or '.'))
 
   -- Merge global and per-block input variables
   local merged_input = merge_inputs(opts.input, opts._block_input)
@@ -1494,7 +1406,7 @@ local function compile_typst_html(source, opts)
     return nil
   end
 
-  local resolved_root = pandoc.path.normalize(resolve_to_absolute(global_config.root or '.'))
+  local resolved_root = pandoc.path.normalize(typst_cli.resolve_to_absolute(global_config.root or '.'))
   local merged_input = merge_inputs(opts.input, opts._block_input)
   local hash_source = build_hash_source(source, opts, resolved_root, merged_input)
 
@@ -1819,7 +1731,7 @@ end
 --- @return pandoc.Meta
 local function get_configuration(meta)
   register_custom_crossref_types(meta)
-  read_file_cache = {}
+  typst_cli.reset_read_cache()
   -- Quarto gives each document its own Lua state, so nothing built here reaches
   -- the next document of a project render and no brand binding can leak into
   -- it. The resets are kept because they cost nothing and the lifetime is
@@ -1973,20 +1885,8 @@ local function get_configuration(meta)
       end
     end
 
-    -- Handle 'preamble' separately: accept a string or list of strings
     if ext_config['preamble'] ~= nil then
-      local raw = ext_config['preamble']
-      local raw_type = pandoc.utils.type(raw)
-      if raw_type == 'List' then
-        local items = {}
-        for _, v in ipairs(raw) do
-          items[#items + 1] = pandoc.utils.stringify(v)
-        end
-        global_config['preamble'] = items
-      else
-        local str = pandoc.utils.stringify(raw)
-        global_config['preamble'] = str ~= '' and { str } or {}
-      end
+      global_config['preamble'] = preamble_mod.read_meta(ext_config['preamble'], 'preamble')
     end
 
     -- Handle 'input' separately: store as a key-value table (YAML map)

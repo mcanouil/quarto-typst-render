@@ -1,0 +1,12 @@
+---
+title: "Preamble fixture"
+engine: markdown
+format: html
+filters:
+  - typst-render
+extensions:
+  typst-render:
+    preamble: '#let s = "open'
+---
+
+The preamble is rejected before any block compiles.

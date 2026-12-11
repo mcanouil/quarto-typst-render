@@ -685,7 +685,7 @@ This is useful for setting global styles or importing packages.
 ```yaml
 extensions:
   typst-render:
-    preamble: '#set text(font: "Libertinus Serif")'
+    preamble: '`#set text(font: "Libertinus Serif")`'
 ```
 
 ### File-Based Preamble
@@ -832,7 +832,7 @@ extensions:
 | `margin`           | string          | `"0.5em"` | Page margin for image compilation; block `inset` with `output: asis`.                         |
 | `background`       | string\|object  | `"none"`  | Page fill colour. Accepts a Typst colour, `auto` (from `_brand.yml`), or `{light, dark}` map. |
 | `foreground`       | string\|object  | (none)    | Text fill colour. Accepts a Typst colour, `auto` (from `_brand.yml`), or `{light, dark}` map. |
-| `preamble`         | string          | `""`      | Typst code or path to a `.typ` file prepended before user code.                               |
+| `preamble`         | string          | `""`      | Typst code or path to a `.typ` file prepended before user code. In the front matter the value is read as Markdown, so put code with quotes, `$`, apostrophes, or more than one line in a `.typ` file or in backticks. |
 | `cache`            | boolean         | `true`    | Cache compiled images. Set `false` to skip the cache (existing files are preserved).          |
 | `input`            | object          | (none)    | Key-value pairs passed as `--input` flags to Typst CLI.                                       |
 | `file`             | string          | (none)    | Path to external `.typ` file to render.                                                       |
