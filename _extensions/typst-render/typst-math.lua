@@ -107,8 +107,9 @@ end
 --- Memoised in-render by the Typst source, and cached on disk by the source plus
 --- the content of the files that `math-preamble` imports.
 --- @param source string Full Typst source (e.g. "$ x^2 $")
+--- @param equation string The equation alone, for the error message
 --- @return string|nil Body inner HTML, or nil on failure
-local function compile_math_html(source)
+local function compile_math_html(source, equation)
   local cached_body = html_cache[source]
   if cached_body ~= nil then
     return cached_body or nil
@@ -144,7 +145,7 @@ local function compile_math_html(source)
     -- holds only the exit code.
     local ok = pcall(pandoc.pipe, bin, args, source)
     if not ok then
-      log.log_error(EXTENSION_NAME, 'Compilation failed for equation: ' .. source:match('[^\n]*$'))
+      log.log_error(EXTENSION_NAME, 'Compilation failed for equation: ' .. equation:gsub('%s*\n%s*', ' '))
       html_cache[source] = false
       return nil
     end
@@ -175,7 +176,8 @@ end
 --- @return pandoc.Inline|nil
 local function render_html_math(m)
   if m.mathtype == 'InlineMath' then
-    local body = compile_math_html(with_preamble('$' .. m.text .. '$'))
+    local equation = '$' .. m.text .. '$'
+    local body = compile_math_html(with_preamble(equation), equation)
     if not body then
       return nil
     end
@@ -189,7 +191,8 @@ local function render_html_math(m)
   -- the first, which the single-equation common case never hits).
   local number = m.text:match('\\tag%{(%d+)%}') or m.text:match('\\qquad%((%d+)%)')
   local cleaned = m.text:gsub('\\tag%{%d+%}', ''):gsub('\\qquad%((%d+)%)', '')
-  local body = compile_math_html(with_preamble('$ ' .. cleaned .. ' $'))
+  local equation = '$ ' .. cleaned .. ' $'
+  local body = compile_math_html(with_preamble(equation), equation)
   if not body then
     return nil
   end
@@ -276,9 +279,13 @@ local function configure(meta)
   compile_root = typst_cli.resolve_root(ext_config['root'] and pandoc.utils.stringify(ext_config['root']))
   local resolved = preamble.resolve(preamble.read_meta(ext_config['math-preamble'], 'math-preamble'))
   if resolved then
-    -- A blank line inside inline content starts a paragraph, and a `.typ`
-    -- preamble ends with a newline, so the scoped Typst output needs both gone.
-    math_preamble = resolved:gsub('\n%s*\n+', '\n'):gsub('%s+$', '')
+    -- A blank line inside inline content starts a paragraph, and a line break
+    -- right after `#[` renders as a space, so blank lines collapse and both
+    -- ends are trimmed.
+    local trimmed = resolved:gsub('\n%s*\n+', '\n'):gsub('^%s+', ''):gsub('%s+$', '')
+    math_preamble = trimmed ~= '' and trimmed or nil
+  end
+  if math_preamble then
     import_digest = pandoc.utils.sha1(imports.collect(math_preamble, compile_root, compile_root, {}))
   end
 

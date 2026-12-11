@@ -47,8 +47,16 @@ fi
 
 if render _math-block-preamble typst; then
 	grep -qF 'Inline $x^2$ here.' _math-block-preamble.typ || report "_math-block-preamble: the inline equation changed."
-	absent '#[' _math-block-preamble.typ "_math-block-preamble: an equation is scoped without a math-preamble."
+	absent 'Inline #[' _math-block-preamble.typ "_math-block-preamble: an equation is scoped without a math-preamble."
 	[ -f _math-block-preamble.pdf ] || report "_math-block-preamble: no PDF."
+fi
+
+if render _math-blank typst; then
+	grep -qF 'Inline #[#let k = 1' _math-blank.typ || report "_math-blank: the preamble does not start right after the scope opens."
+fi
+
+if render _math-empty typst; then
+	absent 'Inline #[' _math-empty.typ "_math-empty: an empty math-preamble still scopes the equation."
 fi
 
 if render sub/_math-import html; then
@@ -84,6 +92,7 @@ if render _math-bad html; then
 	if [ "${failures}" -ne 1 ]; then
 		report "_math-bad: expected one error for the failing equation, found ${failures}."
 	fi
+	grep -qF 'Compilation failed for equation: $ a = broken(2) \\ b = broken(3) $' _math-bad.html.log || report "_math-bad: the error does not show the whole multi-line equation."
 fi
 
 if [ "${fail}" -eq 0 ]; then
