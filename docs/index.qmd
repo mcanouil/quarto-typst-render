@@ -67,7 +67,7 @@ Install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto-wi
 
 :::
 
-## See it in each format
+## Reveal.js, PDF and Word
 
 The extension compiles each Typst block to an image, so the figure is the same wherever the document goes.
 A deck gets sharp SVG figures, and a PDF or Word file gets PNG images.
@@ -78,11 +78,11 @@ A deck gets sharp SVG figures, and a PDF or Word file gets PNG images.
 
 ::: {layout-ncol=3}
 
-![Source and figure side by side](assets/gallery/deck-revealjs-1.png){group="revealjs" fig-alt="A Reveal.js slide with the Typst source in the left column and the compiled blue circle and orange square in the right column." width="1280" height="720" loading="lazy"}
+![Source and figure side by side](assets/gallery/deck-revealjs-1.png){group="revealjs" fig-alt="A Reveal.js slide with six lines of Typst source in the left column, and the light blue circle and light orange square they draw in the right column." width="1280" height="720" loading="lazy"}
 
-![A Typst figure](assets/gallery/deck-revealjs-2.png){group="revealjs" fig-alt="A Reveal.js slide with three teal bars of different lengths, labelled PDF, Word and Slides, compiled from Typst." width="1280" height="720" loading="lazy"}
+![A bar chart drawn in Typst](assets/gallery/deck-revealjs-2.png){group="revealjs" fig-alt="A Reveal.js slide with three teal bars of different lengths, labelled PDF, Word and Slides, compiled from Typst." width="1280" height="720" loading="lazy"}
 
-![Source lines highlighted](assets/gallery/deck-revealjs-3.png){group="revealjs" fig-alt="A Reveal.js slide that shows the Typst source with lines 2 and 3 highlighted, and the compiled shapes below." width="1280" height="720" loading="lazy"}
+![Source lines highlighted](assets/gallery/deck-revealjs-3.png){group="revealjs" fig-alt="A Reveal.js slide with three lines of Typst source, line 1 dimmed and lines 2 and 3 highlighted, above the blue circle and orange circle they draw." width="1280" height="720" loading="lazy"}
 
 :::
 
@@ -90,7 +90,7 @@ A deck gets sharp SVG figures, and a PDF or Word file gets PNG images.
 
 ::: {layout-ncol=1}
 
-![Page 1](assets/gallery/report-pdf-1.png){group="pdf" fig-alt="Page 1 of a PDF made through LaTeX, with a captioned figure of two shapes, an equation and a table, all compiled from Typst." width="935" height="1210" loading="lazy"}
+![PDF through LaTeX, page 1](assets/gallery/report-pdf-1.png){group="pdf" fig-alt="Page 1 of a PDF made through LaTeX, with a captioned figure of two shapes, an equation and a table, all compiled from Typst." width="935" height="1210" loading="lazy"}
 
 :::
 
@@ -98,7 +98,7 @@ A deck gets sharp SVG figures, and a PDF or Word file gets PNG images.
 
 ::: {layout-ncol=1}
 
-![Page 1](assets/gallery/report-docx-1.png){group="docx" fig-alt="Page 1 of a Word document, with a captioned figure of two shapes, an equation, a table and an inline red word, all compiled from Typst." width="935" height="1210" loading="lazy"}
+![Word document, page 1](assets/gallery/report-docx-1.png){group="docx" fig-alt="Page 1 of a Word document, with a captioned figure of two shapes, an equation, a table and an inline red word, all compiled from Typst." width="935" height="1210" loading="lazy"}
 
 :::
 

@@ -19,24 +19,26 @@ extensions:
 //| output-location: column
 #let tint(c) = c.lighten(60%)
 #stack(dir: ltr, spacing: 1em,
-  circle(radius: 3cm, fill: tint(blue)),
-  rect(width: 6cm, height: 6cm, fill: tint(orange)))
+  circle(radius: 3cm,
+    fill: tint(blue)),
+  rect(width: 6cm, height: 6cm,
+    fill: tint(orange)))
 ```
 
 ## Any Typst figure {#chart}
 
 ```{typst}
 //| width: 18cm
-#set text(size: 14pt)
+#set text(size: 20pt)
 #let bars = (("PDF", 60%), ("Word", 80%), ("Slides", 100%))
 #for (name, share) in bars [
   #grid(
     columns: (3cm, 1fr),
     align: horizon,
     name,
-    rect(width: share, height: 0.8cm, fill: teal.lighten(40%)),
+    rect(width: share, height: 1.4cm, fill: teal.lighten(40%)),
   )
-  #v(0.2cm)
+  #v(0.6cm)
 ]
 ```
 
