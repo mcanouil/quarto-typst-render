@@ -23,3 +23,7 @@ _math-*.pdf
 _math-*_files/
 /sub/*.log
 _math-*.docx
+/_filename-*.html
+/_filename-*.typ
+/_filename-*.pdf
+/_filename-*_files/

@@ -1,0 +1,18 @@
+---
+title: "Output filename fixture, inferred format"
+engine: markdown
+filters:
+  - typst-render
+---
+
+```{typst}
+//| output-filename: filename-infer.svg
+#set page(width: 4cm, height: 3cm)
+SVG from the file name
+```
+
+```{typst}
+//| output-filename: filename-infer.pdf
+#set page(width: 4cm, height: 3cm)
+PDF from the file name
+```
