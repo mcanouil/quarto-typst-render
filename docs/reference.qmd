@@ -203,7 +203,7 @@ Written as `//| key: value` at the top of a block.
 | `layout-ncol` | | Arrange multi-page output in this many columns. |
 | `align` | | `left`, `center`, `right`, or `default`. |
 | `label`, `cap`, `alt` | | Cross-reference label, caption, and alternative text. |
-| `file`, `output-filename` | | Compile an external `.typ` file, and name the written image. |
+| `file`, `output-filename` | | Compile an external `.typ` file, and name the written image. A `.png`, `.svg` or `.pdf` extension sets the format when the block has no `format`. If the block `format` is different, the block shows an error. |
 
 : Options accepted on a block. {.striped .hover tbl-colwidths="[24,10,66]"}
 

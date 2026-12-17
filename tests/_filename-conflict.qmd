@@ -1,0 +1,19 @@
+---
+title: "Output filename fixture, conflicting format"
+engine: markdown
+filters:
+  - typst-render
+---
+
+```{typst}
+//| format: png
+//| output-filename: filename-conflict.svg
+#set page(width: 4cm, height: 3cm)
+PNG format with an SVG file name
+```
+
+```{typst}
+//| output-filename: filename-conflict.pdf
+#set page(width: 4cm, height: 3cm)
+PDF file name in HTML output
+```

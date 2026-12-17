@@ -167,6 +167,16 @@ Three options change that:
 
 Without `output-filename`, the name comes from the label of the block, or from its position in the document.
 
+If a block has no `format`, a `.png`, `.svg` or `.pdf` extension on `output-filename` sets the format of the image.
+The extension takes precedence over the global `format` and over the default format of the output.
+If the block also sets a `format` that is different from the extension, the filter writes no image and the block shows an error.
+The filter also shows an error when the output cannot use the format of the extension, for example `.pdf` in HTML output.
+If the `format` of the block, or the global `format`, is `html`, the block stays native HTML in HTML output and the filter writes no image.
+In other outputs, the `html` format falls back to the format of the extension.
+The extension sets the format for every output format of the document.
+If a document renders to more than one format, leave the extension off, so that the filter adds the extension of the format it compiles to.
+You can also put one block for each format in a `.content-visible` div.
+
 ## The cache
 
 Compiled images are cached between renders, so a block that has not changed is not compiled again.

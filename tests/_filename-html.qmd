@@ -1,0 +1,14 @@
+---
+title: "Output filename fixture, global HTML format"
+engine: markdown
+filters:
+  - typst-render
+extensions:
+  typst-render:
+    format: html
+---
+
+```{typst}
+//| output-filename: filename-html.svg
+Native HTML despite an SVG file name
+```

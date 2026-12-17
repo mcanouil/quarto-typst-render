@@ -7,6 +7,7 @@
 - fix: Keep the alt text of compiled images in reStructuredText, JATS, DocBook, AsciiDoc, Textile and the other formats that read it from the image description.
 - fix: Pass a front matter `preamble` to Typst unchanged, or report an error when Markdown has changed it. (#141)
 - feat: Add the `math-preamble` option, so equations written with `math: typst` can use imported packages and your own definitions. (#142)
+- fix: Take the image format from the `output-filename` extension when a block sets no `format`, so a `.svg` name no longer holds PNG bytes. Report an error when the block `format` and the extension disagree. (#146)
 
 ## 0.23.0 (2026-12-02)
 

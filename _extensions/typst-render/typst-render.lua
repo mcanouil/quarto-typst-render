@@ -47,6 +47,9 @@ local checker = check.new(schema, EXTENSION_NAME)
 --- target available with Typst >= 0.15; the others compile to image files.
 local VALID_FORMAT_SET = { png = true, svg = true, pdf = true, html = true }
 
+--- Image formats that an output-filename extension can name.
+local FILENAME_FORMAT_SET = { png = true, svg = true, pdf = true }
+
 --- Valid alignment values
 local VALID_ALIGN_SET = { left = true, center = true, right = true, default = true }
 
@@ -1065,7 +1068,7 @@ local function save_output_files(page_paths, output_path, mode_suffix, img_forma
     ext = img_format
   end
 
-  if ext ~= img_format then
+  if ext:lower() ~= img_format then
     log.log_warning(
       EXTENSION_NAME,
       'output-filename extension ".' .. ext .. '" does not match output format "' .. img_format .. '".'
@@ -1495,14 +1498,14 @@ local function compilation_failed_message(id)
   return "Compilation failed for '" .. id .. "'."
 end
 
---- Create an error block for failed Typst compilation.
---- @param id string Block identifier (e.g. fig-foo, typst-block-3)
+--- Create an error block that replaces a block the filter could not render.
+--- @param message string Message shown in the page
 --- @return pandoc.Div Error block
-local function create_error_block(id)
+local function create_error_block(message)
   return pandoc.Div(
     pandoc.Blocks({
       pandoc.Para({
-        pandoc.Strong({ pandoc.Str('[typst-render] ' .. compilation_failed_message(id)) }),
+        pandoc.Strong({ pandoc.Str('[typst-render] ' .. message) }),
       }),
     }),
     pandoc.Attr('', { 'typst-render-error' }, {})
@@ -1538,6 +1541,57 @@ local function resolve_compile_format(requested)
     img_format = 'png'
   end
   return img_format
+end
+
+--- Read the image format that an output-filename names by its extension.
+--- @param filename string|nil Per-block output-filename value
+--- @return string|nil "png", "svg" or "pdf", or nil for any other extension
+local function output_filename_format(filename)
+  if type(filename) ~= 'string' then
+    return nil
+  end
+  local ext = filename:match('%.([^./\\]+)$')
+  ext = ext and ext:lower()
+  if ext and FILENAME_FORMAT_SET[ext] then
+    return ext
+  end
+  return nil
+end
+
+--- Resolve the image format of a block from its format and output-filename.
+--- Without a format on the block, a png, svg or pdf output-filename extension
+--- chooses the format, ahead of the global format and the output default.
+--- An html format, from the block or global, stays native HTML when the output
+--- supports it, and otherwise falls back to the format of the extension.
+--- @param block_format string|nil Format set on the block itself
+--- @param opts table Merged options
+--- @return string|nil Effective format, or nil when the block cannot be rendered
+--- @return string|nil Actionable message when the block cannot be rendered
+local function resolve_block_format(block_format, opts)
+  local filename = opts['output-filename']
+  local named = output_filename_format(filename)
+  if not named then
+    return resolve_compile_format(opts.format), nil
+  end
+  if not VALID_FORMAT_SET[block_format] then
+    block_format = nil
+  end
+
+  if block_format and block_format ~= 'html' and block_format ~= named then
+    return nil, 'output-filename "' .. filename .. '" has the extension ".' .. named
+        .. '", but "format" is "' .. block_format .. '". Set "format" to "' .. named
+        .. '", or change the extension to ".' .. block_format .. '".'
+  end
+
+  if opts.format == 'html' and resolve_html_format('html') == 'html' then
+    return 'html', nil
+  end
+
+  if named == 'pdf' and quarto.format.is_html_output() then
+    return nil, 'output-filename "' .. filename .. '" asks for "pdf", which this output does not support.'
+        .. ' Change the extension to ".svg" or ".png".'
+  end
+  return named, nil
 end
 
 --- Create an inline error marker for failed Typst compilation.
@@ -2011,7 +2065,19 @@ local function process_codeblock(el)
     return result
   end
 
-  local img_format = resolve_compile_format(opts.format)
+  local img_format, format_err = resolve_block_format(resolved.format, opts)
+  if not img_format then
+    local message = "'" .. block_id .. "': " .. format_err
+    log.log_error(EXTENSION_NAME, message)
+    if not do_include then
+      return pandoc.Null()
+    end
+    local error_block = create_error_block(message)
+    if do_echo then
+      return cell.create_echo_block(code, is_fenced, option_lines, fold, error_block, annotate, line_numbers)
+    end
+    return error_block
+  end
 
   -- Dual-mode rendering for HTML/Reveal.js when both light and dark colours are present.
   -- Native HTML output renders once (colours apply via the Typst source, not CSS classes).
@@ -2037,7 +2103,7 @@ local function process_codeblock(el)
       if not do_include then
         return pandoc.Null()
       end
-      local error_block = create_error_block(block_id)
+      local error_block = create_error_block(compilation_failed_message(block_id))
       if do_echo then
         return cell.create_echo_block(code, is_fenced, option_lines, fold, error_block, annotate, line_numbers)
       end
@@ -2100,7 +2166,7 @@ local function process_codeblock(el)
         if not do_include then
           return pandoc.Null()
         end
-        local error_block = create_error_block(block_id)
+        local error_block = create_error_block(compilation_failed_message(block_id))
         if do_echo then
           return cell.create_echo_block(code, is_fenced, option_lines, fold, error_block, annotate, line_numbers)
         end
