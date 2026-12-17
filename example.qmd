@@ -837,7 +837,7 @@ extensions:
 | `input`            | object          | (none)    | Key-value pairs passed as `--input` flags to Typst CLI.                                       |
 | `file`             | string          | (none)    | Path to external `.typ` file to render.                                                       |
 | `output-directory` | string          | (none)    | Directory for saving compiled images.                                                         |
-| `output-filename`  | string          | (none)    | Filename for the saved image. Leading `/` overrides `output-directory`.                       |
+| `output-filename`  | string          | (none)    | Filename for the saved image. Leading `/` overrides `output-directory`. Without a block `format`, a `.png`, `.svg` or `.pdf` extension sets the format; a different block `format` is an error, and `html` stays native in HTML output. |
 | `output-source`    | boolean         | `false`   | Also write compiled Typst source next to each saved image (same stem, `.typ` extension).      |
 | `echo`             | boolean\|string | `false`   | Show Typst source code alongside output (`true`, `false`, `fenced`).                          |
 | `code-fold`        | boolean\|string | `false`   | Collapse echoed source in a `<details>` block (HTML only). Use `show` to expand.              |
