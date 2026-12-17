@@ -1068,7 +1068,7 @@ local function save_output_files(page_paths, output_path, mode_suffix, img_forma
     ext = img_format
   end
 
-  if ext ~= img_format then
+  if ext:lower() ~= img_format then
     log.log_warning(
       EXTENSION_NAME,
       'output-filename extension ".' .. ext .. '" does not match output format "' .. img_format .. '".'
@@ -1561,10 +1561,12 @@ end
 --- Resolve the image format of a block from its format and output-filename.
 --- Without a format on the block, a png, svg or pdf output-filename extension
 --- chooses the format, ahead of the global format and the output default.
+--- An html format, from the block or global, stays native HTML when the output
+--- supports it, and otherwise falls back to the format of the extension.
 --- @param block_format string|nil Format set on the block itself
 --- @param opts table Merged options
---- @return string|nil Effective image format, or nil when the two disagree
---- @return string|nil Actionable message when the two disagree
+--- @return string|nil Effective format, or nil when the block cannot be rendered
+--- @return string|nil Actionable message when the block cannot be rendered
 local function resolve_block_format(block_format, opts)
   local filename = opts['output-filename']
   local named = output_filename_format(filename)
@@ -1581,17 +1583,15 @@ local function resolve_block_format(block_format, opts)
         .. '", or change the extension to ".' .. block_format .. '".'
   end
 
-  local requested = block_format or named
-  local img_format = resolve_compile_format(requested)
-  if img_format == 'html' or img_format == named then
-    return img_format, nil
+  if opts.format == 'html' and resolve_html_format('html') == 'html' then
+    return 'html', nil
   end
-  if requested == named then
-    return nil, 'output-filename "' .. filename .. '" asks for "' .. named
-        .. '", which this output does not support. Change the extension to ".' .. img_format .. '".'
+
+  if named == 'pdf' and quarto.format.is_html_output() then
+    return nil, 'output-filename "' .. filename .. '" asks for "pdf", which this output does not support.'
+        .. ' Change the extension to ".svg" or ".png".'
   end
-  return nil, 'output-filename "' .. filename .. '" has the extension ".' .. named
-      .. '", but the block compiles to "' .. img_format .. '". Change the extension to ".' .. img_format .. '".'
+  return named, nil
 end
 
 --- Create an inline error marker for failed Typst compilation.

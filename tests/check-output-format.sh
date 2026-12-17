@@ -35,8 +35,32 @@ if ! render _filename-infer typst; then
 fi
 expect_magic "${assets}/filename-infer.svg" '^(<\?xml|<svg)'
 expect_magic "${assets}/filename-infer.pdf" '^%PDF'
+expect_magic "${assets}/filename-infer-html.svg" '^(<\?xml|<svg)'
+expect_magic "${assets}/filename-infer-upper.SVG" '^(<\?xml|<svg)'
+if grep -qF '(E) [typst-render]' _filename-infer.log; then
+	report "_filename-infer: a block reported an error."
+fi
+if grep -qF 'does not match output format' _filename-infer.log; then
+	report "_filename-infer: an extension that matches its format was reported as a mismatch."
+fi
+
+if ! render _filename-html html; then
+	report "_filename-html: the render failed."
+fi
+if ! grep -q 'class="typst-html' _filename-html.html; then
+	report "_filename-html: the global html format did not give native HTML."
+fi
+if [ -e "${assets}/filename-html.svg" ]; then
+	report "${assets}/filename-html.svg was written for a native HTML block."
+fi
+if grep -qF '(E) [typst-render]' _filename-html.log; then
+	report "_filename-html: a block reported an error."
+fi
 
 render _filename-conflict html || true
+if grep -qF 'Falling back to PNG' _filename-conflict.log; then
+	report "_filename-conflict: a fallback was logged for a block that is not rendered."
+fi
 if ! grep -qF 'output-filename "filename-conflict.svg" has the extension ".svg", but "format" is "png".' _filename-conflict.log; then
 	report "_filename-conflict: the conflict between format and output-filename was not reported."
 fi

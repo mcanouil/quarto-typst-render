@@ -218,7 +218,7 @@ cells:
           type: directory
       output-filename:
         type: string
-        description: "Path to save the compiled image. Leading '/' means project root (ignores output-directory). Otherwise resolved relative to output-directory, without the per-document subdirectory. Auto-generated from label or block counter if omitted. Without a block 'format', a .png, .svg or .pdf extension sets the format; a different block 'format' is an error."
+        description: "Path to save the compiled image. Leading '/' means project root (ignores output-directory). Otherwise resolved relative to output-directory, without the per-document subdirectory. Auto-generated from label or block counter if omitted. Without a block 'format', a .png, .svg or .pdf extension sets the format; a different block 'format' is an error, and 'html' stays native in HTML output."
         completion:
           type: file
           extensions: [.png, .svg, .pdf]
