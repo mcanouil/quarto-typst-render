@@ -27,3 +27,6 @@ _math-*.docx
 /_filename-*.typ
 /_filename-*.pdf
 /_filename-*_files/
+/_cache.qmd
+/_cache.html
+/_cache_files/
