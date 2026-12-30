@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.24.0 (2026-12-30)
+
 - feat: Add the `math-preamble` option, so equations written with `math: typst` can use imported packages and your own definitions. (#142)
 - fix: Stop showing the Typst source as a caption under each page of a `layout-ncol` block in LaTeX. Compiled images now keep their alt text in LaTeX. (#137)
 - fix: When `typst-render.lua` runs at `pre-ast`, skip the blocks that conditional content hides for the output format, and leave `img-fluid` off a figure div. (#137)
