@@ -321,3 +321,7 @@ filters:
 - Inline Typst is not available in PowerPoint: Pandoc cannot put an image inside a run of text there. Blocks work normally.
 - The document engine decides whether a `{typst}` block reaches the filter at all. See [Engines](#engines).
 - `format: html` needs Typst 0.15 or later, and falls back to SVG below that.
+- Quarto 2 is supported for HTML output, from 2.0.56.
+  An older Quarto 2 leaves the Typst code as it is and warns once.
+  Quarto 2 does not apply `code-fold` to the echoed source, and reads the brand only from a `brand` key.
+  A cell with a custom float type keeps its caption and number there, but Quarto 2 does not wrap it in a figure.

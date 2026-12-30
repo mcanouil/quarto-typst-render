@@ -1,0 +1,66 @@
+---
+title: "q2 features"
+engine: markdown
+filters:
+  - typst-render
+extensions:
+  typst-render:
+    math: typst
+    output-source: true
+    output-directory: q2-output
+---
+
+See @fig-named, @tbl-named and @fig-bare.
+
+```{typst}
+//| output-filename: plain
+A plain block.
+```
+
+Inline `{typst} [an inline cell]` here.
+
+An equation $a^2 + b^2$.
+
+```{typst}
+//| label: fig-named
+//| fig-cap: "A *figure* caption."
+//| output-filename: figure
+#circle(radius: 1em)
+```
+
+```{typst}
+//| label: tbl-named
+//| tbl-cap: "A table caption."
+//| output-filename: table
+#table(columns: 2, [a], [b])
+```
+
+```{typst}
+//| label: fig-bare
+//| output-filename: bare
+#square(size: 1em)
+```
+
+```{typst}
+//| echo: true
+//| code-fold: true
+//| output-filename: echoed
+Echoed block.
+```
+
+```{typst}
+//| include: false
+//| output-filename: hidden
+Hidden block.
+```
+
+```{typst}
+//| file: q2-file.typ
+//| output-filename: from-file
+```
+
+```{typst}
+//| eval: false
+//| echo: false
+Nothing shows.
+```

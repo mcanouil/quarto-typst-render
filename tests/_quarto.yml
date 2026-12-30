@@ -6,3 +6,5 @@ project:
     # Quarto loads the project's _extensions/ for a file in a subfolder only
     # when the file is in this list.
     - sub/_math-import.qmd
+    - brand.qmd
+    - q2-features.qmd

@@ -9,6 +9,7 @@
 - feat: Add the `math-preamble` option, so equations written with `math: typst` can use imported packages and your own definitions. (#142)
 - fix: Take the image format from the `output-filename` extension when a block sets no `format`, so a `.svg` name no longer holds PNG bytes. Report an error when the block `format` and the extension disagree. (#146)
 - fix: Keep the cached image of a block or inline expression without a label when it moves in the page, so a new cell no longer compiles all the following ones again. (#147)
+- fix: Run under Quarto 2.0.56 or newer for HTML output, with the light and dark brand colours, instead of stopping on the first Typst cell. An older Quarto 2 leaves the code as it is and warns once. (#148)
 
 ## 0.23.0 (2026-12-02)
 

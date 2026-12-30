@@ -1,0 +1,35 @@
+---
+title: "brand"
+engine: markdown
+brand:
+  light:
+    color:
+      palette:
+        ink: "#123456"
+      foreground: ink
+      background: "#fefefe"
+      primary: "#0000aa"
+      success: "#00aa00"
+    typography:
+      base: Libertinus Serif
+  dark:
+    color:
+      foreground: "#eeeeee"
+      background: "#010101"
+      primary: "#aaaaff"
+      info: "#00aaaa"
+filters:
+  - typst-render
+extensions:
+  typst-render:
+    background: auto
+    foreground: auto
+    output-source: true
+    output-directory: brand-output
+    cache: false
+---
+
+```{typst}
+//| output-filename: brand
+brand
+```

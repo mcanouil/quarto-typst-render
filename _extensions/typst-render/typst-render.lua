@@ -20,6 +20,7 @@ local typst_cli = require(quarto.utils.resolve_path('_modules/typst-cli.lua'):gs
 local imports = require(quarto.utils.resolve_path('_modules/imports.lua'):gsub('%.lua$', ''))
 local preamble_mod = require(quarto.utils.resolve_path('_modules/preamble.lua'):gsub('%.lua$', ''))
 local code_cell = require(quarto.utils.resolve_path('_modules/code-cell.lua'):gsub('%.lua$', ''))
+local compat = require(quarto.utils.resolve_path('_modules/compat.lua'):gsub('%.lua$', ''))
 local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.lua'):gsub('%.lua$', ''))
 local check = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/schema-check.lua'):gsub('%.lua$', ''))
 local cell = code_cell.new({ language = '{typst}', comment_prefix = '//|', comment_chars = '//' })
@@ -176,6 +177,9 @@ local inline_counter = 0
 --- Whether the PPTX inline warning has been shown
 local pptx_inline_warned = false
 
+--- Whether the missing `code-fold` of Quarto 2 has been reported.
+local code_fold_warned = false
+
 --- Set of cache filenames produced or hit during this render (for cleanup)
 local used_cache_files = {}
 
@@ -304,32 +308,11 @@ end
 -- BRAND / THEME COLOUR RESOLUTION
 -- ============================================================================
 
---- Cached brand module (nil = not yet attempted, false = unavailable)
-local brand_module = nil
-
 --- Memoised `_typst_render_brand` let-bindings, keyed by brand mode.
 local brand_binding_cache = {}
 
 --- Whether the non-hex colour omission has been reported for this document.
 local brand_omission_warned = false
-
---- Load the Quarto brand module if available.
---- @return table|nil The brand module, or nil if unavailable
-local function get_brand_module()
-  if brand_module == false then
-    return nil
-  end
-  if brand_module ~= nil then
-    return brand_module
-  end
-  local ok, mod = pcall(require, 'modules/brand/brand')
-  if ok and mod then
-    brand_module = mod
-    return mod
-  end
-  brand_module = false
-  return nil
-end
 
 --- Convert a CSS colour string to a Typst colour literal.
 --- Wraps hex values like "#fdfdfd" as rgb("#fdfdfd") for Typst.
@@ -436,8 +419,8 @@ local function build_brand_dict(mode)
   local colours = {}
   local typography = {}
   local dict = { color = colours, typography = typography }
-  local brand = get_brand_module()
-  if not brand or not brand.get_color_css then return dict end
+  local brand = quarto.brand
+  if not brand then return dict end
 
   local omitted = {}
   for _, role in ipairs(BRAND_COLOUR_ROLES) do
@@ -508,8 +491,8 @@ local function resolve_colour_config(raw, colour_name)
   local str = pandoc.utils.stringify(raw)
 
   if str == 'auto' then
-    local brand = get_brand_module()
-    if brand and brand.get_color then
+    local brand = quarto.brand
+    if brand then
       local ok_l, light = pcall(brand.get_color, 'light', colour_name)
       local ok_d, dark = pcall(brand.get_color, 'dark', colour_name)
       local have_light = ok_l and light and light ~= ''
@@ -526,8 +509,10 @@ local function resolve_colour_config(raw, colour_name)
     end
     log.log_warning(
       EXTENSION_NAME,
-      colour_name .. ': auto requires a _brand.yml with "' .. colour_name
-      .. '" defined; falling back to default.'
+      colour_name .. (brand
+        and (': auto requires a _brand.yml with "' .. colour_name .. '" defined')
+        or ': auto needs `quarto.brand`, which this Quarto does not have')
+      .. '; falling back to default.'
     )
     return nil
   end
@@ -642,7 +627,7 @@ local function resolve_html_format(img_format)
   if img_format ~= 'html' then
     return img_format
   end
-  if not quarto.format.is_html_output() then
+  if not compat.is_output('html') then
     log.log_warning(
       EXTENSION_NAME,
       'format "html" is only available for HTML-based output; falling back to an image.'
@@ -659,13 +644,13 @@ end
 --- Determine the best image format for the current output.
 --- @return string Image format: "svg", "pdf", or "png"
 function get_image_format_for_output()
-  if quarto.format.is_html_output() then
+  if compat.is_output('html') then
     return 'svg'
-  elseif quarto.format.is_latex_output() then
+  elseif compat.is_output('latex') then
     return 'pdf'
-  elseif quarto.format.is_docx_output() or quarto.format.is_powerpoint_output() then
+  elseif compat.is_output('docx') or compat.is_output('powerpoint') then
     return 'png'
-  elseif quarto.format.is_typst_output() then
+  elseif compat.is_output('typst') then
     return 'png'
   else
     return 'png'
@@ -1408,7 +1393,7 @@ local function create_image_element(img_path, opts)
   -- At `pre-ast`, Quarto copies the classes of a lone image onto its figure
   -- div (`parsefiguredivs.lua`), and its `responsive.lua` pass adds
   -- `img-fluid` to the image later.
-  if quarto_reader_ready and quarto.format.is_html_output() then
+  if quarto_reader_ready and compat.is_output('html') then
     classes[#classes + 1] = 'img-fluid'
   end
   if type(opts.classes) == 'string' and opts.classes ~= '' then
@@ -1481,7 +1466,7 @@ local function wrap_alignment(block, opts)
   if not VALID_ALIGN_SET[align] then
     return block
   end
-  if quarto.format.is_typst_output() then
+  if compat.is_output('typst') then
     local raw = pandoc.RawBlock('typst', '#align(' .. align .. ')[')
     local raw_close = pandoc.RawBlock('typst', ']')
     return pandoc.Div(pandoc.Blocks({ raw, block, raw_close }))
@@ -1535,7 +1520,7 @@ local function resolve_compile_format(requested)
   -- fall back to an image format with a warning.
   img_format = resolve_html_format(img_format)
 
-  if img_format == 'pdf' and quarto.format.is_html_output() then
+  if img_format == 'pdf' and compat.is_output('html') then
     log.log_warning(
       EXTENSION_NAME,
       'PDF images are not supported in HTML output. Falling back to PNG.'
@@ -1589,7 +1574,7 @@ local function resolve_block_format(block_format, opts)
     return 'html', nil
   end
 
-  if named == 'pdf' and quarto.format.is_html_output() then
+  if named == 'pdf' and compat.is_output('html') then
     return nil, 'output-filename "' .. filename .. '" asks for "pdf", which this output does not support.'
         .. ' Change the extension to ".svg" or ".png".'
   end
@@ -1983,8 +1968,17 @@ local function process_codeblock(el)
     cf = false
   end
   local fold = nil
-  if quarto.format.is_html_output() and (cf == true or cf == 'show') then
+  if compat.is_output('html') and (cf == true or cf == 'show') then
     fold = { open = cf == 'show', summary = opts['code-summary'] }
+    -- Quarto 2 ignores the `code-fold` attribute of a block that a filter
+    -- creates, so the source stays open.
+    if not quarto.format and not code_fold_warned and (opts.echo == true or opts.echo == 'fenced') then
+      code_fold_warned = true
+      log.log_warning(
+        EXTENSION_NAME,
+        '`code-fold` is not applied: Quarto 2 does not fold a code block that a filter creates.'
+      )
+    end
   end
 
   -- Code line numbers: attach the value to the echoed source so Quarto's
@@ -1997,7 +1991,7 @@ local function process_codeblock(el)
 
   -- Handle eval/echo matrix: both false means hidden block
   if not do_eval and not do_echo then
-    return pandoc.Null()
+    return compat.nothing()
   end
 
   -- Resolve source code
@@ -2005,7 +1999,7 @@ local function process_codeblock(el)
   if opts.file then
     code = read_external_file(opts.file)
     if not code then
-      return do_include and el or pandoc.Null()
+      return do_include and el or compat.nothing()
     end
   end
 
@@ -2021,7 +2015,7 @@ local function process_codeblock(el)
   -- Echo-only: show source listing without compilation
   if not do_eval then
     if not do_include then
-      return pandoc.Null()
+      return compat.nothing()
     end
     return cell.create_echo_block(code, is_fenced, option_lines, fold, nil, annotate, line_numbers)
   end
@@ -2031,13 +2025,13 @@ local function process_codeblock(el)
     if do_echo and do_include then
       return cell.create_echo_block(code, is_fenced, option_lines, fold, nil, annotate, line_numbers)
     end
-    return pandoc.Null()
+    return compat.nothing()
   end
 
   -- Native Typst output: pass through as scoped RawBlock, wrapped in crossref if needed
-  if quarto.format.is_typst_output() and output_mode == 'asis' then
+  if compat.is_output('typst') and output_mode == 'asis' then
     if not do_include then
-      return pandoc.Null()
+      return compat.nothing()
     end
     local typst_opts = has_dual_mode_colours(opts)
         and resolve_opts_colours(opts, global_brand_mode)
@@ -2072,7 +2066,7 @@ local function process_codeblock(el)
     local message = "'" .. block_id .. "': " .. format_err
     log.log_error(EXTENSION_NAME, message)
     if not do_include then
-      return pandoc.Null()
+      return compat.nothing()
     end
     local error_block = create_error_block(message)
     if do_echo then
@@ -2084,7 +2078,7 @@ local function process_codeblock(el)
   -- Dual-mode rendering for HTML/Reveal.js when both light and dark colours are present.
   -- Native HTML output renders once (colours apply via the Typst source, not CSS classes).
   local dual_mode = img_format ~= 'html'
-    and quarto.format.is_html_output()
+    and compat.is_output('html')
     and has_dual_mode_colours(opts)
   if img_format == 'html' and has_dual_mode_colours(opts) then
     log.log_warning(
@@ -2103,7 +2097,7 @@ local function process_codeblock(el)
     if not light_content and not dark_content then
       log.log_warning(EXTENSION_NAME, compilation_failed_message(block_id))
       if not do_include then
-        return pandoc.Null()
+        return compat.nothing()
       end
       local error_block = create_error_block(compilation_failed_message(block_id))
       if do_echo then
@@ -2166,7 +2160,7 @@ local function process_codeblock(el)
       if compile_err then
         log.log_warning(EXTENSION_NAME, compilation_failed_message(block_id))
         if not do_include then
-          return pandoc.Null()
+          return compat.nothing()
         end
         local error_block = create_error_block(compilation_failed_message(block_id))
         if do_echo then
@@ -2175,7 +2169,7 @@ local function process_codeblock(el)
         return error_block
       end
       log.log_warning(EXTENSION_NAME, 'No pages matched the selection; returning empty block.')
-      return pandoc.Null()
+      return compat.nothing()
     end
 
     local output_path = resolve_output_path(
@@ -2200,7 +2194,7 @@ local function process_codeblock(el)
 
   -- Compilation and file-save side effects have run; suppress embedding if include is false.
   if not do_include then
-    return pandoc.Null()
+    return compat.nothing()
   end
 
   local output_location = cell.resolve_output_location(opts)
@@ -2241,7 +2235,7 @@ end
 --- @param opts table Merged options
 --- @return pandoc.Inline Inline image element
 local function create_inline_image_element(img_path, opts)
-  if quarto.format.is_typst_output() then
+  if compat.is_output('typst') then
     local escaped_alt = str.escape_typst_string(opts._alt or '')
     return pandoc.RawInline(
       'typst',
@@ -2249,19 +2243,19 @@ local function create_inline_image_element(img_path, opts)
     )
   end
 
-  if quarto.format.is_latex_output() then
+  if compat.is_output('latex') then
     return pandoc.RawInline(
       'latex',
       '\\raisebox{-0.3em}{\\includegraphics[height=1.3em]{' .. img_path .. '}}'
     )
   end
 
-  if not quarto.format.is_html_output() then
+  if not compat.is_output('html') then
     local img = pandoc.Image(
       { pandoc.Str(opts._alt or '') },
       img_path
     )
-    if quarto.format.is_docx_output() then
+    if compat.is_output('docx') then
       img.attr = pandoc.Attr('', {}, { { 'height', '1em' } })
     end
     -- At `pre-ast`, Quarto promotes a Para holding only this image to a figure
@@ -2372,7 +2366,7 @@ local function process_inline_code(el)
   inline_counter = inline_counter + 1
   local inline_id = 'typst-inline-' .. inline_counter
 
-  if quarto.format.is_powerpoint_output() then
+  if compat.is_output('powerpoint') then
     if not pptx_inline_warned then
       pptx_inline_warned = true
       log.log_warning(
@@ -2416,7 +2410,7 @@ local function process_inline_code(el)
 
   -- Native Typst output: pass through as a scoped RawInline. Any other writer
   -- drops raw Typst, so those fall through and compile an image, as blocks do.
-  if output_mode == 'asis' and quarto.format.is_typst_output() then
+  if output_mode == 'asis' and compat.is_output('typst') then
     if not do_include then
       return {}
     end
@@ -2477,7 +2471,7 @@ local function process_inline_code(el)
     local html_source = build_typst_source(code, opts, false)
     local body = compile_typst_html(html_source, opts)
     element = body and create_inline_html_element(typst_cli.strip_paragraph(body), opts) or nil
-  elseif quarto.format.is_html_output() and has_dual_mode_colours(opts) then
+  elseif compat.is_output('html') and has_dual_mode_colours(opts) then
     -- Dual-mode rendering when both light and dark colours are present. Quarto's
     -- own `light-content` / `dark-content` classes hide the mode that does not
     -- match the page, and work on inline elements too.
@@ -2615,6 +2609,32 @@ end
 -- ============================================================================
 -- FILTER EXPORT
 -- ============================================================================
+
+--- On a Quarto 2 that cannot build the paths, leave the document as it is and
+--- say once what is needed, when it asks for Typst at all.
+--- @param doc pandoc.Pandoc
+--- @return nil
+local function warn_unsupported(doc)
+  local ext_config = meta_mod.get_extension_config(doc.meta, EXTENSION_NAME) or doc.meta['typst-render']
+  local wanted = ext_config ~= nil and ext_config['math'] ~= nil
+    and pandoc.utils.stringify(ext_config['math']) == 'typst'
+  doc:walk({
+    CodeBlock = function(el) wanted = wanted or cell.is_code_block(el) end,
+    Code = function(el) wanted = wanted or cell.is_inline_code(el) end,
+  })
+  if wanted then
+    log.log_warning(
+      EXTENSION_NAME,
+      'This extension needs Quarto 1, or Quarto 2.0.56 or newer, because `pandoc.path.join` is wrong before that. '
+      .. 'The Typst code and equations are left as they are.'
+    )
+  end
+  return nil
+end
+
+if compat.has_broken_path_join() then
+  return { { Pandoc = warn_unsupported } }
+end
 
 return check.guard(checker, {
   { Meta = get_configuration },

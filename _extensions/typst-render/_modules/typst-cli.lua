@@ -193,7 +193,11 @@ function M.resolve_to_absolute(path)
   if input_file and input_file ~= '' then
     local doc_dir = pandoc.path.directory(input_file)
     if doc_dir and doc_dir ~= '' and doc_dir ~= '.' then
-      return pandoc.path.join({ quarto.project.directory, doc_dir, path })
+      -- Quarto 2 has no project directory in its PDF, Word and Markdown
+      -- outputs, and there the document directory is already absolute.
+      return pandoc.path.join(quarto.project.directory
+        and { quarto.project.directory, doc_dir, path }
+        or { doc_dir, path })
     end
   end
   -- Document is at project root
