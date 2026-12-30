@@ -23,6 +23,7 @@ local paths = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/path
 local imports = require(quarto.utils.resolve_path('_modules/imports.lua'):gsub('%.lua$', ''))
 local preamble = require(quarto.utils.resolve_path('_modules/preamble.lua'):gsub('%.lua$', ''))
 local typst_cli = require(quarto.utils.resolve_path('_modules/typst-cli.lua'):gsub('%.lua$', ''))
+local compat = require(quarto.utils.resolve_path('_modules/compat.lua'):gsub('%.lua$', ''))
 local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.lua'):gsub('%.lua$', ''))
 local check = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/schema-check.lua'):gsub('%.lua$', ''))
 
@@ -284,9 +285,9 @@ local function configure(meta)
   -- Only HTML output that can run Typst HTML export gets the MathML takeover;
   -- on an older Typst, leave Quarto's renderer in place. Typst output always
   -- passes through (no Typst CLI needed).
-  if quarto.format.is_typst_output() then
+  if compat.is_output('typst') then
     typst_mode = true
-  elseif quarto.format.is_html_output() then
+  elseif compat.is_output('html') then
     if typst_cli.supports_html(typst_cli.resolve_bin()) then
       html_mode = true
     else
@@ -337,7 +338,7 @@ local DESCRIPTION_ALT_WRITERS = {
 --- @param img pandoc.Image
 --- @return pandoc.Image|nil
 local function copy_alt_to_description(img)
-  if at_pre_ast or not (DESCRIPTION_ALT_WRITERS[FORMAT] or quarto.format.is_jats_output()) then
+  if at_pre_ast or not (DESCRIPTION_ALT_WRITERS[FORMAT] or compat.is_output('jats')) then
     return nil
   end
   local alt = img.attributes['alt']
@@ -346,6 +347,11 @@ local function copy_alt_to_description(img)
   end
   img.caption = pandoc.Inlines(alt)
   return img
+end
+
+-- `typst-render.lua` says what is needed.
+if compat.has_broken_path_join() then
+  return {}
 end
 
 return check.guard(checker, {

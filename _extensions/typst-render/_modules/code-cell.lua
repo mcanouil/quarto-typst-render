@@ -373,7 +373,10 @@ function M.new(config)
     local caption_text = cell.resolve_caption(opts)
     local caption_inlines = {}
     if caption_text ~= '' and pre_ast_reader_options == nil then
-      caption_inlines = quarto.utils.string_to_inlines(caption_text)
+      -- Quarto 2 has no `string_to_inlines`.
+      caption_inlines = quarto.utils.string_to_inlines
+        and quarto.utils.string_to_inlines(caption_text)
+        or pandoc.utils.blocks_to_inlines(pandoc.read(caption_text, 'markdown').blocks)
     elseif caption_text ~= '' then
       -- `string_to_inlines` fails before Quarto captures its reader options.
       -- Its reader encodes shortcodes, which Quarto expands after `pre-ast`.
@@ -384,6 +387,16 @@ function M.new(config)
 
     local ref_type_name = ref_type_names[prefix]
       or (prefix:sub(1, 1):upper() .. prefix:sub(2))
+
+    -- Quarto 2 has no `FloatRefTarget`. It reads the Div form of a float: the
+    -- label on the Div, and the caption as its last paragraph.
+    if not quarto.FloatRefTarget then
+      local blocks = pandoc.Blocks({ content })
+      if #caption_inlines > 0 then
+        blocks:insert(pandoc.Para(caption_inlines))
+      end
+      return pandoc.Div(blocks, pandoc.Attr(label))
+    end
 
     return quarto.FloatRefTarget({
       identifier = label,

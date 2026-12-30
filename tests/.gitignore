@@ -2,6 +2,9 @@
 **/*.quarto_ipynb
 /_extensions/
 /assets/
+/brand.html
+/brand-output/
+/brand_files/
 /_enabled-fixture.html
 /_disabled-fixture.html
 /_enabled-fixture_files/
@@ -30,3 +33,7 @@ _math-*.docx
 /_cache.qmd
 /_cache.html
 /_cache_files/
+/q2-features.*
+!/q2-features.qmd
+/q2-output/
+/q2-features_files/
