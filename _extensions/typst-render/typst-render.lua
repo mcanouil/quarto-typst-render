@@ -895,12 +895,14 @@ local function build_asis_inner(code, opts)
   return build_typst_source(code, opts, false)
 end
 
---- Build a human-readable cache file stem from label or block number and a
---- content hash.  Returns e.g. "typst-fig-my-diagram-a1b2c3d4" or "typst-block-3-a1b2c3d4".
+--- Build a human-readable cache file stem from the label, or the kind of cell, and a
+--- content hash.  Returns e.g. "typst-fig-my-diagram-a1b2c3d4" or "typst-block-a1b2c3d4".
+--- The stem holds no position, so a cell that moves keeps its cached image.
 --- @param source string Full Typst source
 --- @param fmt string Image format
 --- @param dpi string DPI value
 --- @param label string|nil Cross-reference label
+--- @param inline boolean|nil True for an inline expression
 --- @return string File stem (without extension)
 local function compute_cache_stem(source, fmt, dpi, label, inline)
   local hash = pandoc.utils.sha1(source .. '|' .. fmt .. '|' .. dpi):sub(1, 8)
@@ -912,9 +914,9 @@ local function compute_cache_stem(source, fmt, dpi, label, inline)
     return 'typst-' .. safe_label .. '-' .. hash
   end
   if inline then
-    return 'typst-inline-' .. inline_counter .. '-' .. hash
+    return 'typst-inline-' .. hash
   end
-  return 'typst-block-' .. block_counter .. '-' .. hash
+  return 'typst-block-' .. hash
 end
 
 --- Ensure the cache directory exists.
