@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- fix: Show a warning and write the page when a block, equation or preamble cannot be rendered, or an option is wrong, instead of stopping a Quarto 2 render.
+- fix: Show a warning and write the page when a block, equation or preamble cannot be rendered, or an option is wrong, instead of stopping a Quarto 2 render. (#151)
 
 ## 0.24.0 (2026-12-30)
 
