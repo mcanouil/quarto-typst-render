@@ -1,0 +1,32 @@
+---
+title: "Content that is missing from the page"
+engine: markdown
+format: html
+filters:
+  - typst-render
+extensions:
+  typst-render:
+    math: typst
+    preamble:
+      - missing-preamble.typ
+      - Some *emphasis* here
+    math-preamble: '`#let broken(x) = $x`'
+---
+
+```{typst}
+//| file: missing-file.typ
+```
+
+```{typst}
+//| format: png
+//| output-filename: warn-conflict.svg
+Conflict.
+```
+
+```{typst}
+A block that compiles.
+```
+
+One $broken(1)$.
+
+After marker.

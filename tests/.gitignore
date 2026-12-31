@@ -37,3 +37,7 @@ _math-*.docx
 !/q2-features.qmd
 /q2-output/
 /q2-features_files/
+/_warn-*.html
+/_warn-*.typ
+/_warn-*.pdf
+/_warn-*_files/

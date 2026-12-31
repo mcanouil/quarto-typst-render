@@ -601,7 +601,7 @@ local function resolve_typst_bin()
 
   typst_bin = typst_cli.resolve_bin()
   if not typst_bin then
-    log.log_error(EXTENSION_NAME, 'Typst binary not found. Ensure Quarto >= 1.10.18 is installed.')
+    log.log_warning(EXTENSION_NAME, 'Typst binary not found. Ensure Quarto >= 1.10.18 is installed.')
   end
   return typst_bin
 end
@@ -909,13 +909,13 @@ end
 --- @return string|nil Relative path to the cache directory (for image references)
 local function ensure_cache_dir()
   if not cache_subdir then
-    log.log_error(EXTENSION_NAME, 'Cache subdirectory not initialised.')
+    log.log_warning(EXTENSION_NAME, 'Cache subdirectory not initialised.')
     return nil, nil
   end
   local abs_path = pandoc.path.join({ quarto.project.directory, cache_subdir })
   local ok, err = pcall(pandoc.system.make_directory, abs_path, true)
   if not ok then
-    log.log_error(EXTENSION_NAME, 'Could not create cache directory: ' .. tostring(err))
+    log.log_warning(EXTENSION_NAME, 'Could not create cache directory: ' .. tostring(err))
     return nil, nil
   end
   local rel_path = cache_subdir
@@ -1293,7 +1293,7 @@ local function compile_typst(source, opts, img_format)
     if #pages > 0 then
       return pages
     end
-    log.log_error(EXTENSION_NAME, 'No compiled page files found for stem: ' .. stem)
+    log.log_warning(EXTENSION_NAME, 'No compiled page files found for stem: ' .. stem)
     return nil
   else
     -- PDF: single file at the exact output path
@@ -1303,7 +1303,7 @@ local function compile_typst(source, opts, img_format)
       used_cache_files[stem .. '.' .. img_format] = true
       return { rel_output }
     end
-    log.log_error(EXTENSION_NAME, 'Compiled file not found: ' .. abs_output)
+    log.log_warning(EXTENSION_NAME, 'Compiled file not found: ' .. abs_output)
     return nil
   end
 end
@@ -1355,7 +1355,7 @@ local function compile_typst_html(source, opts)
 
   local html = typst_cli.read_file(abs_output)
   if not html then
-    log.log_error(EXTENSION_NAME, 'Compiled HTML not found: ' .. abs_output)
+    log.log_warning(EXTENSION_NAME, 'Compiled HTML not found: ' .. abs_output)
     return nil
   end
   used_cache_files[stem .. '.html'] = true
@@ -1662,7 +1662,7 @@ local function read_external_file(file_opt)
   if content then
     return content
   end
-  log.log_error(EXTENSION_NAME, 'Could not read file: ' .. file_opt)
+  log.log_warning(EXTENSION_NAME, 'Could not read file: ' .. file_opt)
   return nil
 end
 
@@ -2064,7 +2064,7 @@ local function process_codeblock(el)
   local img_format, format_err = resolve_block_format(resolved.format, opts)
   if not img_format then
     local message = "'" .. block_id .. "': " .. format_err
-    log.log_error(EXTENSION_NAME, message)
+    log.log_warning(EXTENSION_NAME, message)
     if not do_include then
       return compat.nothing()
     end

@@ -37,7 +37,7 @@ expect_magic "${assets}/filename-infer.svg" '^(<\?xml|<svg)'
 expect_magic "${assets}/filename-infer.pdf" '^%PDF'
 expect_magic "${assets}/filename-infer-html.svg" '^(<\?xml|<svg)'
 expect_magic "${assets}/filename-infer-upper.SVG" '^(<\?xml|<svg)'
-if grep -qF '(E) [typst-render]' _filename-infer.log; then
+if grep -qE '(Compilation failed|Compiled .*not found|Could not |output-filename "[^"]*" )' _filename-infer.log; then
 	report "_filename-infer: a block reported an error."
 fi
 if grep -qF 'does not match output format' _filename-infer.log; then
@@ -53,7 +53,7 @@ fi
 if [ -e "${assets}/filename-html.svg" ]; then
 	report "${assets}/filename-html.svg was written for a native HTML block."
 fi
-if grep -qF '(E) [typst-render]' _filename-html.log; then
+if grep -qE '(Compilation failed|Compiled .*not found|Could not |output-filename "[^"]*" )' _filename-html.log; then
 	report "_filename-html: a block reported an error."
 fi
 
