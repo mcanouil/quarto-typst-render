@@ -91,10 +91,10 @@ fi
 if render _math-bad html; then
 	failures="$(grep -c '\[typst-render\].*broken(1)' _math-bad.html.log || true)"
 	if [ "${failures}" -ne 1 ]; then
-		report "_math-bad: expected one error for the failing equation, found ${failures}."
+		report "_math-bad: expected one warning for the failing equation, found ${failures}."
 	fi
-	grep -qF 'Compilation failed for equation: $ a = broken(2) \\ b = broken(3) $' _math-bad.html.log || report "_math-bad: the error does not show the whole multi-line equation."
-	grep -qF 'the math-preamble is put before every equation' _math-bad.html.log || report "_math-bad: the error does not mention the math-preamble."
+	grep -qF 'Compilation failed for equation: $ a = broken(2) \\ b = broken(3) $' _math-bad.html.log || report "_math-bad: the warning does not show the whole multi-line equation."
+	grep -qF 'the math-preamble is put before every equation' _math-bad.html.log || report "_math-bad: the warning does not mention the math-preamble."
 fi
 
 # Word output leaves equations to Quarto, so the preamble is never read.

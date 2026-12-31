@@ -13,11 +13,12 @@ report() {
 }
 
 work="$(mktemp -d)"
-trap 'rm -rf "${work}" .quarto/typst-render/_warn-cache' EXIT
+trap 'rm -rf "${work}" .quarto/typst-render/_warn-cache _warn-cache.qmd _warn-cache.html _warn-cache_files' EXIT
 
 # A Typst that reports success and writes nothing for a block of these pages.
 cat >"${work}/typst" <<'WRAPPER'
 #!/usr/bin/env bash
+# Quarto reads the version from here to choose what it asks Typst to do.
 if [ "$1" = --version ]; then
 	echo 'typst 0.15.0'
 	exit 0
@@ -85,9 +86,6 @@ elif grep -qF '(E) [typst-render]' "${log}"; then
 else
 	warns 'Could not create cache directory'
 fi
-rm -f _warn-cache.qmd _warn-cache.html
-rm -rf _warn-cache_files
-
 if [ "${fail}" -eq 0 ]; then
 	echo "OK: missing content gives a warning."
 fi
