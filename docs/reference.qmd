@@ -307,7 +307,7 @@ Use `.at(name, default: ...)` for a role the brand may leave out.
 A block, equation or preamble that cannot be rendered gives a warning, and so does a wrong option.
 The render continues and Quarto writes the page.
 
-To make a Quarto 2 render fail on a warning, run `quarto render --strict`.
+To make a Quarto 2 render fail on a warning, run `q2 render --strict`.
 
 ## Interactions
 

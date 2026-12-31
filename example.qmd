@@ -72,7 +72,9 @@ extensions:
     math: typst
 ---
 
-::: {.content-hidden when-format="revealjs" when-format="pptx"}
+::: {.content-hidden when-format="revealjs"}
+
+::: {.content-hidden when-format="pptx"}
 
 A Quarto filter extension that compiles ` ```{typst} ` code blocks to images (PNG, SVG, or PDF) using the Typst binary bundled with Quarto.
 This makes Typst diagrams, figures, tables, and equations usable across all output formats (HTML, PDF via LaTeX, DOCX, RevealJS, and more).
@@ -110,6 +112,8 @@ Then write Typst code blocks in your document:
 Hello from *Typst*!
 ```
 ````
+
+:::
 
 :::
 
@@ -211,7 +215,11 @@ It applies to HTML and Typst output only, so the equations below use conditional
 - Typst HTML export is experimental and not yet stable.
 :::
 
-::: {.content-visible when-format="html" when-format="revealjs" when-format="typst"}
+::: {.content-hidden when-format="pdf"}
+
+::: {.content-hidden when-format="docx"}
+
+::: {.content-hidden when-format="pptx"}
 
 ### Math as Typst
 
@@ -232,6 +240,10 @@ e^(i pi) + 1 = 0
 $$ {#eq-euler}
 
 See @eq-euler for Euler's identity.
+
+:::
+
+:::
 
 :::
 
@@ -673,7 +685,9 @@ This is useful for reproducibility: every persisted image has a recompilable sou
 ]
 ```
 
-::: {.content-hidden when-format="revealjs" when-format="pptx"}
+::: {.content-hidden when-format="revealjs"}
+
+::: {.content-hidden when-format="pptx"}
 
 ## Preamble
 
@@ -697,6 +711,8 @@ extensions:
   typst-render:
     preamble: "preamble.typ"
 ```
+
+:::
 
 :::
 
@@ -804,7 +820,9 @@ Inline with explicit alt text: `{typst} $pi r^2$`{alt="pi r squared"} for the ar
 
 Escaped inline code is not evaluated: `` `{typst} #text(red)[hello]` ``.
 
-::: {.content-hidden when-format="revealjs" when-format="pptx"}
+::: {.content-hidden when-format="revealjs"}
+
+::: {.content-hidden when-format="pptx"}
 
 ## Global Configuration
 
@@ -900,5 +918,7 @@ The `include` and `output` options take precedence over the eval/echo matrix:
 - `include: false` hides the entire block regardless of eval/echo settings.
 - `output: false` skips compilation and shows only the source code (if echo is enabled).
 - `output: asis` uses native passthrough for Typst output; behaves as `true` for other formats.
+
+:::
 
 :::

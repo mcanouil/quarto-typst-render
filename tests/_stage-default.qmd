@@ -37,13 +37,17 @@ Hidden in HTML
 
 :::
 
-::: {.content-visible when-format="html" when-format="typst"}
+::: {.content-hidden when-format="latex"}
+
+::: {.content-hidden when-format="rst"}
 
 ```{typst}
 //| format: png
 #set page(width: 4cm, height: 3cm)
 HTML or Typst
 ```
+
+:::
 
 :::
 
