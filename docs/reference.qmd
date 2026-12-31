@@ -203,7 +203,7 @@ Written as `//| key: value` at the top of a block.
 | `layout-ncol` | | Arrange multi-page output in this many columns. |
 | `align` | | `left`, `center`, `right`, or `default`. |
 | `label`, `cap`, `alt` | | Cross-reference label, caption, and alternative text. |
-| `file`, `output-filename` | | Compile an external `.typ` file, and name the written image. A `.png`, `.svg` or `.pdf` extension sets the format when the block has no `format`. If the block `format` is different, the block shows an error. |
+| `file`, `output-filename` | | Compile an external `.typ` file, and name the written image. A `.png`, `.svg` or `.pdf` extension sets the format when the block has no `format`. If the block `format` is different, the page shows a message in place of the block and the render gives a warning. |
 
 : Options accepted on a block. {.striped .hover tbl-colwidths="[24,10,66]"}
 
@@ -301,6 +301,13 @@ A block with no brand still compiles, because the two keys are bound empty:
 
 A role is a different matter: read one that the brand does not define and Typst stops.
 Use `.at(name, default: ...)` for a role the brand may leave out.
+
+## Warnings
+
+A block, equation or preamble that cannot be rendered gives a warning, and so does a wrong option.
+The render continues and Quarto writes the page.
+
+To make a Quarto 2 render fail on a warning, run `quarto render --strict`.
 
 ## Interactions
 

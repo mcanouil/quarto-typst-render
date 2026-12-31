@@ -11,11 +11,6 @@ local M = {}
 --- @return table The loaded module
 local function load_sibling(filename)
   local name = filename:gsub('%.lua$', '')
-  if not (debug and debug.getinfo) then
-    -- q2 has no `debug` library, and its `require` looks in the directory of
-    -- the module being loaded first.
-    return require(name)
-  end
   local source = debug.getinfo(1, 'S').source:sub(2)
   local dir = source:match('(.*[/\\])') or ''
   -- Outside a Quarto filter, which adds a searcher for absolute paths,

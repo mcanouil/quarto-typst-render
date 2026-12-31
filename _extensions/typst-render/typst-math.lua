@@ -65,7 +65,7 @@ local at_pre_ast = false
 local function resolve_bin()
   local bin = typst_cli.resolve_bin()
   if not bin then
-    log.log_error(EXTENSION_NAME, 'Typst binary not found. Ensure Quarto >= 1.10.18 is installed.')
+    log.log_warning(EXTENSION_NAME, 'Typst binary not found. Ensure Quarto >= 1.10.18 is installed.')
   end
   return bin
 end
@@ -150,13 +150,13 @@ local function compile_math_html(source, equation)
       if math_preamble then
         message = message .. ' (the math-preamble is put before every equation, so it may be the cause)'
       end
-      log.log_error(EXTENSION_NAME, message)
+      log.log_warning(EXTENSION_NAME, message)
       html_cache[source] = false
       return nil
     end
     html = typst_cli.read_file(abs_output)
     if not html then
-      log.log_error(EXTENSION_NAME, 'Compiled math HTML not found: ' .. abs_output)
+      log.log_warning(EXTENSION_NAME, 'Compiled math HTML not found: ' .. abs_output)
       return nil
     end
   end

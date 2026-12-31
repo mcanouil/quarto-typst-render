@@ -123,7 +123,7 @@ local function read_entry(value, label)
   if text then
     return text
   end
-  log.log_error(
+  log.log_warning(
     EXTENSION_NAME,
     label .. ' was read as Markdown and cannot be passed to Typst unchanged: '
     .. pandoc.utils.stringify(value)
@@ -170,7 +170,7 @@ local function resolve_entry(value)
   if content then
     return content
   end
-  log.log_error(EXTENSION_NAME, 'Could not read preamble file: ' .. value)
+  log.log_warning(EXTENSION_NAME, 'Could not read preamble file: ' .. value)
   return nil
 end
 
